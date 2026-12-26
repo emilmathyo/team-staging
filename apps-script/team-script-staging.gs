@@ -95,6 +95,7 @@ function removeTriggers_() { ScriptApp.getProjectTriggers().forEach(t => ScriptA
 /* ==== small helpers ==== */
 const all_ = o => Object.assign({ context: { active_test: false } }, o);
 const sq_ = s => String(s == null ? '' : s).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '');
+const key_ = s => String(s == null ? '' : s).normalize('NFKD').toLowerCase().replace(/[^a-z0-9*+]/g, ''); // same as sq_, but * and + count: T005 and T005 * are two tyres
 const dg_ = s => String(s).replace(/\D/g, '');
 const id_ = () => Utilities.getUuid().replace(/-/g, '').slice(0, 12);
 const now_ = () => new Date().toISOString();
@@ -154,6 +155,7 @@ const val_ = v => Array.isArray(v) ? String(v[1] == null ? '' : v[1]) : v === fa
 /* ==== tyre sizes ==== */
 function parse_(t) {
   const q = String(t || '').trim().toUpperCase().replace(/[×*]/g, 'X').replace(/,/g, '.').replace(/\s+/g, ' '); let m;
+  if (m = q.match(/^(\d{2}X\d{1,2}(?:\.\d+)?|\d{1,2}\.\d{1,2}|\d{3}(?:\/\d{2})?)-\d{1,2}\/\d{1,2}(?:\.\d{1,2})?$/)) return { label: m[0], w: m[0], a: '', r: '' }; // forklift with rim width: 23X9-10/6.50
   if (m = q.match(/^(ST|LT|P)?\s*(\d{3})\s*[\/\s-]?\s*(\d{2})\s*[\/\s-]?\s*(?:Z?RF?)?\s*[\/\s-]?\s*(\d{2})(\.?5)?\s*(C)?$/)) { const r = m[4] + (m[5] ? '.5' : ''); return { label: (m[1] === 'ST' ? 'ST' : '') + m[2] + '/' + m[3] + 'R' + r + (m[6] || ''), w: (m[1] === 'ST' ? 'ST' : '') + m[2], a: m[3], r: r, metric: 1 }; }
   if (m = q.match(/^(\d{2})\s*X\s*(\d{1,2}(?:\.\d{1,2})?)\s*(Z?R|-|\/|\s)\s*(\d{1,2}(?:\.5)?)$/)) return { label: m[1] + 'X' + m[2].replace(/(\.\d)0$/, '$1') + (m[3] === '-' ? '-' : 'R') + m[4], w: m[1] + 'X', a: m[2].replace(/(\.\d)0$/, '$1'), r: m[4] };
   if (m = q.match(/^(\d{3}\/\d{2}-\d{2}|\d{1,2}(?:\.\d{1,2})?\/\d{1,2}(?:\.\d{2})?-\d{1,2}(?:\.\d)?)$/)) return { label: m[1], w: m[1], a: '', r: '' };
@@ -178,7 +180,7 @@ function tyre_(d, me, boss) {
   const F = fields_(), p = parse_(d.size), L = load_(d.load), say = (s, o) => Object.assign({ s: s }, o);
   if (!p) return say('fix', { field: 'size', msg: 'I cannot read this size. Write it as it is on the tyre, for example 225/45R18.' });
   if (!boss && odd_(p)) return say('fix', { field: 'size', msg: p.label + ' is not a real tyre size. Look at the tyre again.', near: sizesNear_(p) });
-  if (!L && !(boss && !d.load && !p.r)) return say('fix', { field: 'load', msg: 'I need the load and speed. It is written after the size, for example 95Y or 16PR 146/143K.' });
+  if (!L && (d.load || p.r)) return say('fix', { field: 'load', msg: 'I need the load and speed. It is written after the size, for example 95Y or 16PR 146/143K.' });
   let brand = cut_(d.brand, 40), pat = cut_(d.pattern, 60).replace(/\s*run\s*flat$/i, ''); const oe = cut_(d.oe, 10).toUpperCase(), rf = d.rf === true;
   if (!brand) return say('fix', { field: 'brand', msg: 'Which brand is it?' });
   if (!pat) return say('fix', { field: 'pattern', msg: 'I need the model. It is the name on the side of the tyre, for example Alnac 4G.' });
@@ -192,10 +194,10 @@ function tyre_(d, me, boss) {
   const size = odoo_('product.template', 'search_read', all_({ domain: [['name', '=ilike', p.label + ' %'], ['categ_id.name', '=', 'Tyres']], fields: fs, limit: 2000 }));
   const got = (x, l) => val_(x[F[l].n]);
   // pattern: use the spelling Odoo already has
-  const pats = uniq_(mine.map(x => got(x, 'Pattern'))), kp = pats.filter(x => sq_(x) === sq_(pat))[0];
+  const pats = uniq_(mine.map(x => got(x, 'Pattern'))), kp = (pats.filter(x => key_(x) === key_(pat))[0] || pats.filter(x => sq_(x) === sq_(pat))[0]);
   if (kp) pat = kp; else if (!boss && !d.sureP) { const n = near_(pat, pats); if (n.length) return say('fix', { field: 'pattern', msg: 'Odoo does not have the model ' + pat + '. Did you mean:', near: n, sure: 1 }); }
   const name = [p.label, L ? L.label : '', brand, pat, oe, rf ? 'Run Flat' : ''].filter(Boolean).join(' ');
-  const pool = mine.concat(size.filter(x => !mine.some(y => y.id === x.id))), same = pool.filter(x => sq_(x.name) === sq_(name))[0];
+  const pool = mine.concat(size.filter(x => !mine.some(y => y.id === x.id))), same = pool.filter(x => key_(x.name) === key_(name))[0];
   if (same) return say('exists', { name: same.name, id: same.id, archived: !same.active });
   const close = pool.filter(x => { const t = x.name.trim().split(/\s+/), r = sq_(t.slice(1).join('')); return dg_(t[0]) === dg_(p.label) && r.indexOf(sq_(brand)) >= 0 && (r.indexOf(sq_(pat)) >= 0 || (sq_(got(x, 'Pattern')).length > 3 && sq_(pat).indexOf(sq_(got(x, 'Pattern'))) >= 0)); });
   if (close.length && !d.diff) return say('similar', { name: name, list: close.slice(0, 8).map(x => ({ name: x.name, id: x.id })) });
@@ -216,6 +218,7 @@ function tyre_(d, me, boss) {
     return create_(F, c, subId, !kb, name);
   }
   if (!kb) return wait('The brand ' + brand + ' is new.');
+  if (!L) return wait('It has no load index.');
   if (code && tier && !subName) return say('fix', { field: 'sub', msg: 'This size is new for Odoo. What is the tyre for?', near: SUBS });
   if (!code || !tier) return wait('Odoo has no similar tyre to copy the details from.');
   if (L && close.some(x => got(x, 'Load Index') === L.li) && !oe && !rf) return wait('It looks the same as a tyre in Odoo.');
@@ -388,7 +391,7 @@ function add_(item, me) {
   const kind = item.kind === 'V' ? 'V' : 'T', o = clean_(item), v = kind === 'V' ? car_(o, me) : tyre_(o, me);
   if (v.s === 'added') { save_(o, kind, me, v, 'added'); log_(me.name, 'Added to Odoo', v.name + ' | ' + v.id); }
   if (v.s === 'check') {
-    const same = rows_('Requests', 8).filter(r => !r[7] && r[3] === kind && sq_(r[4]) === sq_(v.name))[0];
+    const same = rows_('Requests', 8).filter(r => !r[7] && r[3] === kind && key_(r[4]) === key_(v.name))[0];
     if (same) v.dup = same[2]; else { save_(Object.assign(o, v.cols ? { sub: v.cols['Sub Category'], code: v.cols['Brand Code'], tier: v.cols['Brand Tier'], tube: v.cols['Tube Type'], country: v.cols['Country of Origin'] } : {}), kind, me, v, ''); }
     delete v.cols;
   }
