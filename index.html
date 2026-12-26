@@ -138,7 +138,7 @@ async function login(pin){$('pinErr').textContent='Checking your PIN…';
  try{const j=await post(API,{action:'login',pin});if(!j.ok)throw{e:j.error,msg:j.msg};tok=j.token;exp=j.exp;setState(j);
   if(STOCK&&S.me.apps.includes('Stock count'))stockP=post(STOCK,{action:'login',pin}).then(k=>{if(!k.ok)throw{e:k.error};ls.set('mt_tok',k.token);ls.set('mt_exp',String(k.exp));ls.set('mt_user',k.user);ls.set('mt_waves',k.waves||{});ls.set('mt_rows',k.rows||[]);return true}).catch(()=>false);
   $('pinErr').textContent='';$('pin').hidden=true;go('home')}
- catch(x){$('pinErr').textContent=x?.e==='bad pin'&&window.TEAM_ENV==='staging'?'Wrong PIN. Staging has its own PINs, in the Users tab of the STAGING - Stock Count sheet.':errT(x)}}
+ catch(x){$('pinErr').textContent=errT(x)}}
 $('keys').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;if(k==='c')buf='';else if(k==='b')buf=buf.slice(0,-1);else if(buf.length<4)buf+=k;dots();if(buf.length<4)$('pinErr').textContent='';else{const v=buf;buf='';setTimeout(()=>{dots();login(v)},120)}};
 addEventListener('keydown',e=>{if($('pin').hidden)return;const k=/^\d$/.test(e.key)?e.key:e.key==='Backspace'?'b':'';if(k)$('keys').querySelector(`[data-k="${k}"]`).click()});
 function leave(msg){if(tok&&!msg){post(API,{action:'logout',token:tok}).catch(()=>{});let s='';try{s=localStorage.getItem('mt_tok')}catch{}if(STOCK&&s)post(STOCK,{action:'logout',token:s}).catch(()=>{})}
