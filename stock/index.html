@@ -403,7 +403,7 @@ const kindName=()=>kind==='T'?'Tyres':'Batteries';
 const dubaiDay=d=>{try{return new Date(d).toLocaleDateString('en-CA',{timeZone:'Asia/Dubai'})}catch(e){return ''}};
 const isToday=r=>dubaiDay(r.at)===dubaiDay(Date.now());
 function title(){const z=curZone();$('listTitle').textContent=kindName()+' counted'+(z?' in '+z:loc?' at '+loc:'')}
-function setLoc(l){loc=l;drawZ();$('shopName').textContent=l||'–';title();renderDone();refresh()}
+function setLoc(l){loc=l;if(l)keepAt();drawZ();$('shopName').textContent=l||'–';title();renderDone();refresh()}
 function setKind(k){
   kind=k;ls.set('mt_kind',k);for(const b of $('kind').children)b.setAttribute('aria-pressed',b.dataset.k===k);
   $('findStep').textContent=k==='T'?'1 · Find the tyre':'1 · Find the battery';
@@ -788,6 +788,13 @@ async function pull(){
   catch(e){if(e.message==='bad session')logout('Please enter your PIN again.');else offline('No connection. Showing the last saved list – it updates by itself when internet is back.')}
   pulling=false;
 }
+/* A refresh stays in the same shop and on the same screen. Opening the app again asks for the shop, as before. */
+const reloaded=(()=>{try{return performance.getEntriesByType('navigation')[0].type==='reload'}catch(e){return false}})();
+function keepAt(){if(user&&loc)ls.set('mt_at',JSON.stringify({who:user.name,loc,rep:$('rep').hidden?'':mode,wave:$('rep').hidden?'':mode==='dash'?(D&&D.wave&&D.wave.id)||'':(R&&R.wave&&R.wave.id)||'',chk:$('chk').hidden?'':chkZone}))}
+function backAt(){const a=reloaded?jget('mt_at'):null;if(!a||!user||a.who!==user.name||!user.locations.includes(a.loc)||!ZONES[a.loc])return;
+  setLoc(a.loc);if(!a.rep&&!a.chk)return;
+  const f=()=>{if(!user||loc!==a.loc)return;if(!loaded)return setTimeout(f,200);if(a.rep==='dash')openDash(a.wave);else if(a.rep)openReport(a.wave);else openChk(a.chk)};f()}
+addEventListener('pagehide',keepAt);
 function drawLocs(){
   const L=(user?user.locations:[]).filter(l=>ZONES[l]);
   $('shopChange').hidden=L.length<2;
@@ -1210,7 +1217,7 @@ $('wave').addEventListener('click',async e=>{
     if(unchk.length&&!await ask('Not everything is checked','Still to check: '+unchk.map(x=>x[0]+' ('+x[1]+')').join(', ')+'.\n\nAsk Sachin to fix them or tap "It is correct" first.','Close anyway'))return;
     if(await ask('Close count wave '+w.id+'?',(left.length?'Not counted: '+left.join(', ')+'.\n\n':'All zones are counted.\n\n')+'The report is saved in the Google Sheet and emailed to you. The next count starts from zero.','Close count wave'))act(a,'','Count wave closed – report is in the sheet')}
 });
-function onLogin(u,list,fresh,wvs){user=u;waves=wvs||{};document.querySelector('.shop .lbl').textContent=u.role==='Manager'?'Managing':'Shop';$('pinBox').hidden=true;$('hello').textContent=u.name;$('av').textContent=u.name.trim().charAt(0).toUpperCase();$('ubar').hidden=false;keep(list);db=adapter;drawLocs();renderDone();refresh();if(!fresh)pull()}
+function onLogin(u,list,fresh,wvs){user=u;waves=wvs||{};document.querySelector('.shop .lbl').textContent=u.role==='Manager'?'Managing':'Shop';$('pinBox').hidden=true;$('hello').textContent=u.name;$('av').textContent=u.name.trim().charAt(0).toUpperCase();$('ubar').hidden=false;keep(list);db=adapter;if(!fresh)backAt();drawLocs();renderDone();refresh();if(!fresh)pull()}
 async function login(v){
   $('pinErr').innerHTML='<span class="ldi"><span class="tyre"></span>Checking your PIN…</span>';
   try{const j=await call('login',{pin:v});tok=j.token;exp=j.exp;ls.set('mt_tok',tok);ls.set('mt_exp',String(exp));ls.set('mt_user',JSON.stringify(j.user));ls.set('mt_waves',JSON.stringify(j.waves||{}));setAdded(j.added);checks=j.checks||{};onLogin(j.user,j.rows,true,j.waves)}
