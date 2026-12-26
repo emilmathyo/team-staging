@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mathyo tyres team</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="mathyo team">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0a0a);--ink:light-dark(#000,#fff);--mute:light-dark(#5c5c5c,#a3a3a3);--line:light-dark(#d9d9d9,#2e2e2e);--card:light-dark(#f2f2f2,#171717);--ok:light-dark(#0b6248,#5fd0a8);--warn:#ffb020;--bad:light-dark(#b3261e,#ff8d82)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+button,input,select,textarea,a{touch-action:manipulation;font:inherit;color:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.15;margin:0;text-wrap:balance}p{margin:0}
+button{cursor:pointer;border:2px solid var(--ink);background:none;border-radius:14px;min-height:50px;padding:6px 18px;font-weight:700;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.98)}button:disabled{opacity:.5}.pri{background:var(--ink);color:var(--bg)}.wide{width:100%}
+input,select,textarea{font-size:18px;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);width:100%;min-height:54px}textarea{min-height:120px;resize:vertical}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+label{font-weight:600;font-size:15px;display:block}label input,label select{margin-top:4px;font-weight:400}
+header{background:#000;color:#fff;color-scheme:dark}header .in{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
+header img{height:32px;filter:invert(1)}header .t{flex:1;font:700 20px "Space Grotesk",sans-serif}header button{border-color:#fff;color:#fff;min-height:42px;font-size:15px;padding:4px 14px}
+header :focus-visible{outline-color:#fff}
+#test{background:var(--warn);color:#000;text-align:center;font-weight:700;font-size:15px;padding:6px 12px}
+main{max-width:860px;margin:0 auto;padding:22px 16px 110px}
+.mute{color:var(--mute);font-size:15px}.stack{display:grid;gap:14px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row>.g{flex:1}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:22px}
+.apps button{position:relative;display:grid;justify-items:start;align-content:end;gap:4px;min-height:190px;padding:20px;border-radius:22px;border:0;background:linear-gradient(165deg,#333,#181818 55%,#0b0b0b);color:#fff;text-align:left}
+.apps svg{width:52px;height:52px;margin-bottom:18px}.apps b{font:700 24px "Space Grotesk",sans-serif}.apps small{font-weight:400;font-size:15px;color:#cfcfcf}
+.dot{position:absolute;top:16px;right:16px;background:var(--warn);color:#000;border-radius:10px;padding:2px 10px;font-weight:700;font-size:15px}
+.tabs{display:flex;gap:4px;background:var(--card);border-radius:14px;padding:4px;margin-bottom:20px;overflow-x:auto}
+.tabs button{flex:1 0 auto;border:0;border-radius:11px;min-height:46px;padding:4px 14px;font-size:16px}.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button{border-width:1.5px;min-height:44px;padding:4px 16px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.find{display:flex;gap:10px}.cam{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border:2px solid var(--ink);border-radius:14px;padding:6px 16px;font-weight:700;cursor:pointer;position:relative}
+.cam input{position:absolute;inset:0;opacity:0;min-height:0;padding:0;cursor:pointer}.cam svg{width:26px;height:26px}.cam:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.list{list-style:none;margin:0;padding:0}.list li{border-top:1px solid var(--line);padding:12px 0}
+.hit{display:flex;gap:12px;align-items:center;width:100%;border:0;border-radius:0;text-align:left;padding:4px 0;font-weight:600;min-height:44px}.hit span{flex:1;overflow-wrap:anywhere}.hit em{font-style:normal;font-size:14px;color:var(--ok);font-weight:700;white-space:nowrap}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.tick{display:flex;align-items:center;gap:10px;min-height:48px;font-size:16px}.tick input{width:24px;height:24px;min-height:0;margin:0;accent-color:var(--ink)}
+.res{border-radius:20px;padding:20px;border:3px solid var(--ink);display:grid;gap:12px}.res h2{font-size:26px}.res .nm{font-size:19px;font-weight:700;overflow-wrap:anywhere}
+.res.ok{border-color:var(--ok)}.res.ok h2{color:var(--ok)}.res.w{border-color:var(--warn)}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:22px}.k div{background:var(--card);border-radius:16px;padding:14px 16px}.k b{display:block;font:700 34px/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}.k span{font-size:15px;color:var(--mute)}
+.it{border:2px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px}.it h3{font-size:19px;overflow-wrap:anywhere}.it img{max-width:100%;max-height:340px;border-radius:12px;justify-self:start}
+.st{font-weight:700;font-size:14px}.st.ok{color:var(--ok)}.st.w{color:light-dark(#8a5a00,#ffb020)}
+.err{color:var(--bad);font-weight:600}.err:empty{display:none}
+#test{position:relative;z-index:21}#pin{position:fixed;inset:0;background:#000;color:#fff;z-index:20;display:grid;place-items:center;padding:24px;color-scheme:dark;overflow:auto}#pin .in{width:100%;max-width:330px;text-align:center}
+#pin img{height:60px;filter:invert(1)}#pin h1{font-size:24px;margin:22px 0 16px}.dots{display:flex;justify-content:center;gap:16px}.dots i{width:18px;height:18px;border-radius:50%;border:2px solid #fff}.dots i.on{background:#fff}
+#pinErr{min-height:1.5em;margin:12px 0;font-weight:600}.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.keys button{border:1px solid #444;background:#1c1c1c;color:#fff;font:700 28px "Space Grotesk",sans-serif;min-height:70px;padding:0}.keys .sm{font-size:16px;background:none}
+#busy{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30;display:grid;place-items:center}#busy div{background:#111;color:#fff;border:1px solid #555;border-radius:18px;padding:22px 28px;display:grid;justify-items:center;gap:14px;font-weight:600;text-align:center;max-width:300px}
+#busy i{width:44px;height:44px;border-radius:50%;border:8px solid #fff;border-top-color:#555;animation:r 1s linear infinite}@keyframes r{to{rotate:360deg}}
+@media (prefers-reduced-motion:reduce){#busy i{animation-duration:3s}}
+#toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:#111;color:#fff;border:1px solid #777;border-radius:14px;padding:12px 20px;z-index:40;width:max-content;max-width:calc(100vw - 32px)}
+</style>
+</head>
+<body>
+<div id="test" hidden>STAGING. For testing only, nothing here is real.</div>
+<header><div class="in"><img src="logo.png" alt="mathyo tyres"><span class="t" id="ttl"></span><button id="home" hidden>Home</button><button id="out">Log out</button></div></header>
+<main id="m"></main>
+<div id="pin"><div class="in"><img src="logo.png" alt="mathyo tyres"><h1>Enter your PIN</h1><div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p id="pinErr" role="status"></p>
+<div class="keys" id="keys"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="c" class="sm">Clear</button><button data-k="0">0</button><button data-k="b" class="sm" aria-label="Delete">←</button></div></div></div>
+<div id="busy" role="status" hidden><div><i></i><span id="busyT"></span></div></div><div id="toast" role="status" hidden></div>
+<script src="config.js"></script>
+<!--DEMO-->
+<script>
+{
+const $=i=>document.getElementById(i),h=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sq_ = s => String(s == null ? '' : s).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '');
+const dg_ = s => String(s).replace(/\D/g, '');
+function parse_(t) {
+  const q = String(t || '').trim().toUpperCase().replace(/[×*]/g, 'X').replace(/,/g, '.').replace(/\s+/g, ' '); let m;
+  if (m = q.match(/^(ST|LT|P)?\s*(\d{3})\s*[\/\s-]?\s*(\d{2})\s*[\/\s-]?\s*(?:Z?RF?)?\s*[\/\s-]?\s*(\d{2})(\.?5)?\s*(C)?$/)) { const r = m[4] + (m[5] ? '.5' : ''); return { label: (m[1] === 'ST' ? 'ST' : '') + m[2] + '/' + m[3] + 'R' + r + (m[6] || ''), w: (m[1] === 'ST' ? 'ST' : '') + m[2], a: m[3], r: r, metric: 1 }; }
+  if (m = q.match(/^(\d{2})\s*X\s*(\d{1,2}(?:\.\d{1,2})?)\s*(Z?R|-|\/|\s)\s*(\d{1,2}(?:\.5)?)$/)) return { label: m[1] + 'X' + m[2].replace(/(\.\d)0$/, '$1') + (m[3] === '-' ? '-' : 'R') + m[4], w: m[1] + 'X', a: m[2].replace(/(\.\d)0$/, '$1'), r: m[4] };
+  if (m = q.match(/^(\d{3}\/\d{2}-\d{2}|\d{1,2}(?:\.\d{1,2})?\/\d{1,2}(?:\.\d{2})?-\d{1,2}(?:\.\d)?)$/)) return { label: m[1], w: m[1], a: '', r: '' };
+  if (m = q.match(/^(\d{1,2}\.\d{1,2}|\d{1,4})\s*(Z?R|-|\/\s*R?|\s)\s*(\d{1,2})(\.?5)?\s*(C)?$/)) {
+    if (+m[3] > 26 || (m[3].length < 2 && m[2] !== '-')) return null; let w = m[1]; if (/^\d{3,4}$/.test(w) && +w >= 400 && +w <= 1400) w = w.slice(0, -2) + '.' + w.slice(-2);
+    const r = m[3] + (m[4] ? '.5' : ''); return m[2] === '-' ? { label: w + '-' + r, w: w + '-' + r, a: '', r: '' } : { label: w + 'R' + r + (m[5] || ''), w: w, a: '', r: r };
+  }
+  return null;
+}
+
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v))}catch{}}};
+const API=(window.TEAM_API||'').trim(),STOCK=(window.MT_API||'').trim();
+$('test').hidden=window.TEAM_ENV!=='staging';
+let S=null,tok='',view='home',tab='',list={T:[],V:[]},listVer=null,stockP=null;
+
+/* ---- calls ---- */
+const post=async(url,b)=>{if(window.DEMO)return window.DEMO(url,b);let r;try{r=await fetch(url,{method:'POST',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)})}catch{throw{e:'net'}}try{return await r.json()}catch{throw{e:'server'}}};
+const SAY={net:'No internet. Try again.',locked:'Too many wrong PINs. Wait 30 minutes, or ask Geema.','bad pin':'Wrong PIN. Try again.','photo limit':'Too many photos today. Type it instead.','bad photo':'This photo does not work. Take it again.','not allowed':'You do not have access to this.',gone:'This is not in the list any more.',done:'Someone already did this.',full:'The list is full. Tell Emil.','bad code':'Wrong code.','no code':'No admin code yet. Set it in the sheet: Odoo menu, 4.','same name':'This name is already used.','no shop':'Choose a shop.',yourself:'You cannot remove your own access.','admin name':'A super admin name cannot be changed here.',missing:'Fill in the name and level.','locked users':'Enter the admin code again.'};
+async function call(action,data,wait){
+ let t;if(wait)t=setTimeout(()=>{$('busyT').textContent=wait;$('busy').hidden=false},200);
+ try{const j=await post(API,{action,token:tok,...data});if(j.me)setState(j);if(!j.ok){if(j.error==='bad session'){leave('Please enter your PIN again.')}throw{e:j.error,msg:j.msg}}return j}
+ finally{clearTimeout(t);$('busy').hidden=true}}
+const errT=x=>x?.msg||SAY[x?.e]||'Something went wrong. Nothing is lost. Try again.';
+let tt;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5000)};
+const fail=x=>toast(errT(x));
+function setState(j){S={...j,token:undefined};ls.set('tm_s',{tok,exp,me:S});if(j.ready&&j.ver!==listVer)getLists()}
+let exp=0,getting=false;
+async function getLists(){if(getting)return;getting=true;const c=ls.get('tm_l');if(c&&!list.T.length)list=c;try{const v=S.ver,j=await call('lists');list={T:j.T,V:j.V};listVer=v;ls.set('tm_l',list);BR=null;if(view==='odoo'&&tab==='add'&&$('hits'))hits()}catch{}getting=false}
+
+/* ---- PIN: one PIN opens the team page and the stock app ---- */
+let buf='';const dots=()=>[...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i<buf.length));
+async function login(pin){$('pinErr').textContent='Checking your PIN…';
+ try{const j=await post(API,{action:'login',pin});if(!j.ok)throw{e:j.error,msg:j.msg};tok=j.token;exp=j.exp;setState(j);
+  if(STOCK&&S.me.apps.includes('Stock count'))stockP=post(STOCK,{action:'login',pin}).then(k=>{if(!k.ok)throw{e:k.error};ls.set('mt_tok',k.token);ls.set('mt_exp',String(k.exp));ls.set('mt_user',k.user);ls.set('mt_waves',k.waves||{});ls.set('mt_rows',k.rows||[]);return true}).catch(()=>false);
+  $('pinErr').textContent='';$('pin').hidden=true;go('home')}
+ catch(x){$('pinErr').textContent=errT(x)}}
+$('keys').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;if(k==='c')buf='';else if(k==='b')buf=buf.slice(0,-1);else if(buf.length<4)buf+=k;dots();if(buf.length<4)$('pinErr').textContent='';else{const v=buf;buf='';setTimeout(()=>{dots();login(v)},120)}};
+addEventListener('keydown',e=>{if($('pin').hidden)return;const k=/^\d$/.test(e.key)?e.key:e.key==='Backspace'?'b':'';if(k)$('keys').querySelector(`[data-k="${k}"]`).click()});
+function leave(msg){if(tok&&!msg){post(API,{action:'logout',token:tok}).catch(()=>{});let s='';try{s=localStorage.getItem('mt_tok')}catch{}if(STOCK&&s)post(STOCK,{action:'logout',token:s}).catch(()=>{})}
+ tok='';S=null;form=null;res=null;fb=null;U=null;['tm_s','mt_tok','mt_exp','mt_user','mt_rows','mt_waves'].forEach(k=>ls.set(k,null));$('m').innerHTML='';$('pinErr').textContent=msg||'';$('pin').hidden=false}
+$('out').onclick=()=>leave();$('home').onclick=()=>go('home');
+
+/* ---- screens ---- */
+function go(v,t){view=v;if(t!==undefined)tab=t;else if(v==='odoo')tab=S.boss?'dash':'add';draw();scrollTo(0,0)}
+function draw(){$('home').hidden=view==='home';$('ttl').textContent=view==='home'?'':view==='odoo'?'Odoo':'Users';({home,odoo,users})[view]()}
+const open_=()=>S.items.filter(x=>!x.st),notes_=()=>S.notes.filter(x=>x.st==='New');
+const IC={s:'<path d="M8 20 32 8l24 12v36H8zM18 56V30h28v26M18 39h28M18 48h28"/>',o:'<circle cx="32" cy="32" r="24"/><circle cx="32" cy="32" r="10"/><path d="M32 8v14M32 42v14M8 32h14M42 32h14"/>',u:'<circle cx="24" cy="22" r="10"/><path d="M6 54c0-12 8-18 18-18s18 6 18 18M42 13a10 10 0 0 1 0 18M48 37c6 2 10 8 10 17"/>'};
+function home(){const a=S.me.apps,n=S.boss?open_().length+notes_().length:0,t=(k,i,b,s,d)=>`<button data-app="${k}">${d?`<span class="dot">${d}</span>`:''}<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${IC[i]}</svg><b>${b}</b><small>${s}</small></button>`;
+ $('m').innerHTML=`<h1 style="font-size:32px">Hi ${h(S.me.name)}</h1><p class="mute">What do you want to do?</p><div class="apps">${a.includes('Stock count')?t('stock','s','Stock count','Count the shop, zone by zone'):''}${a.includes('Odoo')?t('odoo','o','Odoo',S.boss?'Requests, new tyres and problems':'Find or add a tyre, report a problem',n&&n+' new'):''}${S.me.level==='Super admin'?t('users','u','Users','Who can open what'):''}</div>`;
+ $('m').querySelector('.apps').onclick=async e=>{const k=e.target.closest('button')?.dataset.app;if(k==='stock')return stock();if(k)go(k)}}
+async function stock(){if(window.DEMO)return toast('The stock count app opens here. It is not part of this preview.');if(!STOCK)return toast('The stock count script is not connected here yet.');if(stockP&&!await stockP)return toast('Stock count is not answering. Log out and in again.');location.href='stock/'}
+function odoo(){const n=S.notes.length+S.items.length,T=[...(S.boss?[['dash','Dashboard']]:[]),['add','Find or add'],['tell','Report a problem'],...(S.boss?[]:[['mine','My messages']])];
+ $('m').innerHTML=`<div class="tabs" id="tabs">${T.map(([k,l])=>`<button data-t="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div><div id="v"></div>`;
+ $('tabs').onclick=e=>{const k=e.target.closest('button')?.dataset.t;if(k){tab=k;draw()}};
+ if(!S.ready&&tab!=='tell')$('v').insertAdjacentHTML('beforebegin','<p class="err" style="margin-bottom:14px">Odoo is not connected yet. You can still report a problem.</p>');({dash,add,tell,mine})[tab]()}
+
+/* ---- find or add ---- */
+let kind='T',q='',form=null,res=null,BR=null;
+const brands=()=>BR||(BR=[...new Set(list.T.map(x=>x[1]).filter(Boolean))].sort());
+function cutSize(t){const w=t.trim().split(/\s+/);for(let k=Math.min(3,w.length);k>0;k--){const p=parse_(w.slice(0,k).join(' '));if(p)return{p,rest:w.slice(k)}}return{p:null,rest:w.filter(Boolean)}}
+function split(t){const{p,rest}=cutSize(t),o={size:p?p.label:rest.length&&/^\d/.test(rest[0])?rest.shift():''};let w=rest;
+ const i=w.findIndex(x=>/^\(?\d{2,3}(\/\d{2,3})?[A-Z]\d?\)?$/i.test(x)),pr=w.findIndex(x=>/^\d{1,2}PR$/i.test(x));o.load=[pr>=0?w[pr]:'',i>=0?w[i]:''].filter(Boolean).join(' ').toUpperCase();w=w.filter((x,j)=>j!==i&&j!==pr);
+ for(let n=2;n>0&&!o.brand;n--)for(let k=0;k+n<=w.length&&!o.brand;k++){const b=brands().find(x=>sq_(x)===sq_(w.slice(k,k+n).join('')));if(b){o.brand=b;w.splice(k,n)}}
+ if(!o.brand&&w.length){o.brand=w.shift()}o.pattern=w.join(' ');return o}
+function search(){if(kind==='V'){const w=q.toLowerCase().split(/\s+/).filter(Boolean);return w.length?list.V.map(x=>x.join(' ')).filter(n=>w.every(y=>sq_(n).includes(sq_(y)))):[]}
+ const{p,rest}=cutSize(q);if(!p&&!rest.length)return[];const d=p&&dg_(p.label);return list.T.map(x=>x[0]).filter(n=>{const s=sq_(n);return(!p||dg_(n.split(' ')[0])===d)&&rest.every(y=>s.includes(sq_(y)))})}
+const CAM='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h6l2-4h8l2 4h6v16H4z"/><circle cx="16" cy="17.500" r="5"/></svg>';
+function add(){const v=$('v');if(res)return result();if(form)return drawForm();
+ v.innerHTML=`<div class="stack"><div class="row seg" id="kd"><button data-k="T" aria-pressed="${kind==='T'}">Tyre</button><button data-k="V" aria-pressed="${kind==='V'}">Car</button></div>
+ <div class="find"><input id="q" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search Odoo" placeholder="${kind==='T'?'Size and brand: 225/45R18 deestone':'Make and model: Toyota Hilux'}" value="${h(q)}"><label class="cam">${CAM}Photo<input type="file" accept="image/*" id="ph" aria-label="Take a photo"></label></div><div id="hits"></div></div>`;
+ $('kd').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k){kind=k;q='';add()}};$('q').oninput=e=>{q=e.target.value;hits()};$('ph').onchange=e=>photo(e.target.files[0]);hits()}
+function hits(){const E=$('hits');if(!q.trim()){E.innerHTML=`<p class="mute">${kind==='T'?'Type the size, or take a photo of the side of the tyre. You see at once if it is in Odoo.':'Type the car. You see at once if it is in Odoo.'}</p>`;return}
+ const L=search();E.innerHTML=`<p style="font-weight:700" role="status">${L.length?`${L.length} in Odoo. Tap one to copy the name.`:'Not in the list.'}</p><ul class="list">${L.slice(0,30).map(n=>`<li style="padding:4px 0"><button class="hit" data-n="${h(n)}"><span>${h(n)}</span><em>In Odoo</em></button></li>`).join('')}</ul>${L.length>30?'<p class="mute">Type more to see less.</p>':''}<button class="pri wide" id="nw" style="margin-top:14px">${L.length?'Mine is not here. Add it':'Add it to Odoo'}</button>`;
+ E.onclick=e=>{const n=e.target.closest('.hit')?.dataset.n;if(n)navigator.clipboard?.writeText(n).then(()=>toast('Copied. Paste it in Odoo.'),()=>toast(n))};
+ $('nw').onclick=()=>{if(kind==='V'){const w=q.trim().split(/\s+/),mk=[...new Set(list.V.map(x=>x[0]))].filter(m=>sq_(q).startsWith(sq_(m))).sort((a,b)=>b.length-a.length)[0];form=mk?{make:mk,model:q.trim().slice(mk.length).trim()}:{make:w.shift()||'',model:w.join(' ')}}else form=split(q);add()}}
+async function shrink(file){const u=URL.createObjectURL(file),i=new Image();i.src=u;await i.decode();let m=1500,s;for(const ql of[.8,.7,.6,.5,.4]){const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);s=c.toDataURL('image/jpeg',ql).split(',')[1];if(s.length<350000)break;m*=.85}URL.revokeObjectURL(u);return s}
+async function photo(file,keep){if(!file)return;let img;try{img=await shrink(file)}catch{return toast(SAY['bad photo'])}
+ try{const j=await call('photo',{img},'Reading the photo…'),a=j.ai;if(keep){form.photo=j.photo;if(a&&!a.brand&&!a.size)toast('I cannot read this photo well. Try closer, with light from the side.');return submit()}
+  if(!a){form={...(form||{}),photo:j.photo};toast('The photo is saved. Please type what is on it.')}
+  else if(a.kind==='other'||(!a.size&&!a.brand&&!a.make))return toast('I cannot read this photo. Try closer, with light from the side.');
+  else if(a.kind==='vehicle'){kind='V';form={make:a.make,model:a.model,photo:j.photo}}
+  else{kind='T';const b=brands().find(x=>sq_(x)===sq_(a.brand));form={size:parse_(a.size)?.label||a.size,load:[a.ply,a.load].filter(Boolean).join(' '),brand:b||a.brand,pattern:a.pattern,oe:a.oe,rf:a.run_flat,xl:a.xl,photo:j.photo}}
+  res=null;add();if(a)toast('This is what I read. Check it with the tyre.')}catch(x){fail(x)}}
+function drawForm(bad){const f=form,V=kind==='V',pats=b=>[...new Set(list.T.filter(x=>x[1]===b).map(x=>{const i=x[0].indexOf(b);return i<0?'':x[0].slice(i+b.length).trim()}).filter(Boolean))].slice(0,400);
+ const I=(k,l,p,dl)=>`<label>${l}<input data-f="${k}" value="${h(f[k])}" placeholder="${p}" autocomplete="off" maxlength="60"${dl?` list="${dl}"`:''}></label>`;
+ $('v').innerHTML=`<div class="stack"><h2 style="font-size:26px">${V?'Add a car':'Add a tyre'}</h2><div class="f">${V?I('make','Make','Toyota','dm')+I('model','Model','Hilux'):I('size','Size','225/45R18')+I('load','Load and speed','95Y or 16PR 146/143K')+I('brand','Brand','Deestone','db')+I('pattern','Model name','Carreras R702','dp')+I('oe','Car maker mark, if any','MO, AO, N0 or *')}</div>
+ <datalist id="db">${V?'':brands().map(b=>`<option value="${h(b)}">`).join('')}</datalist><datalist id="dm">${V?[...new Set(list.V.map(x=>x[0]))].map(b=>`<option value="${h(b)}">`).join(''):''}</datalist><datalist id="dp">${V?'':pats(f.brand).map(b=>`<option value="${h(b)}">`).join('')}</datalist>
+ ${V?'':`<div class="row"><label class="tick"><input type="checkbox" data-c="rf"${f.rf?' checked':''}>Run flat</label><label class="tick"><input type="checkbox" data-c="xl"${f.xl?' checked':''}>XL (extra load)</label></div>`}
+ <p class="err" id="fe" role="alert">${h(bad||'')}</p><div class="row"><button class="pri g" id="sb">Check and add</button><button id="cx">Cancel</button></div></div>`;
+ $('v').firstChild.oninput=e=>{const d=e.target.dataset;if(d.f){f[d.f]=e.target.value;delete f.sure;delete f.sureP;delete f.diff;delete f.sub;if(d.f==='brand')$('dp').innerHTML=pats(f.brand).map(b=>`<option value="${h(b)}">`).join('')}if(d.c)f[d.c]=e.target.checked};
+ $('sb').onclick=submit;$('cx').onclick=()=>{form=null;add()}}
+async function submit(){try{const j=await call('add',{item:{...form,kind}},'Checking Odoo…');res=j.v;if(res.s==='added'){if(kind==='T')list.T.push([res.name,res.brand]);else list.V.push([res.make,res.model]);BR=null}
+  if(res.s==='fix'&&!res.near?.length){const m=res.msg;res=null;return drawForm(m)}add();scrollTo(0,0)}catch(x){if($('fe'))$('fe').textContent=errT(x);else fail(x)}}
+function result(){const r=res,V=kind==='V',B=[],C={added:['ok','Added to Odoo'],exists:['ok','Already in Odoo'],similar:['w','Is it one of these?'],fix:['w','Check this'],photo:['w','I need a photo'],check:['w',r.dup?'Already asked':'Sent to Emil and Geema']}[r.s];let x='';
+ if(r.s==='added')x=`<p>You can use it now. Search this name in Odoo${V?'':'. Years 2024, 2025 and 2026 are ready'}.</p>`;
+ if(r.s==='exists')x=`<p>${r.archived?'It is hidden (archived) in Odoo. Report it as a problem, and a manager can bring it back.':'Search this exact name in Odoo.'}</p>`;
+ if(r.s==='check')x=`<p>${h(r.msg)} ${r.dup?h(r.dup)+' already sent it.':'A manager must check it.'} You see the answer in My messages.</p>`;
+ if(r.s==='similar')x=`<p>Odoo already has these. Tap yours if you see it.</p>${r.list.map((o,i)=>`<button class="wide" style="text-align:left" data-i="${i}">${h(o.name)}</button>`).join('')}<p>You want to add: <b>${h(r.name)}</b></p><button class="pri" data-a="diff">Mine is different. Add it</button>`;
+ if(r.s==='fix')x=`<p>${h(r.msg)}</p>${r.near.map((o,i)=>`<button class="wide pri" data-n="${i}">${h(o)}</button>`).join('')}${r.sure?'<button data-a="sure">No, mine is written correctly</button>':''}<button data-a="back">Change it</button>`;
+ if(r.s==='photo')x=`<p>${h(r.msg)}</p><label class="cam pri">${CAM}Take a photo<input type="file" accept="image/*" id="ph2" aria-label="Take a photo"></label><button data-a="back">Change it</button>`;
+ $('v').innerHTML=`<div class="res ${C[0]}" role="status"><h2>${C[1]}</h2>${r.name&&['added','exists','check'].includes(r.s)?`<p class="nm">${h(r.name)}</p>`:''}${x}${['added','exists'].includes(r.s)?'<button data-a="copy">Copy the name</button>':''}${['added','exists','check','similar'].includes(r.s)?'<button data-a="new">Look for another one</button>':''}</div>`;
+ if($('ph2'))$('ph2').onchange=e=>photo(e.target.files[0],1);
+ $('v').firstChild.onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;
+  if(d.i){res={s:'exists',...r.list[d.i]};return add()}
+  if(d.n){form[r.field]=r.near[d.n];res=null;return submit()}
+  if(d.a==='copy')navigator.clipboard?.writeText(r.name).then(()=>toast('Copied.'),()=>toast(r.name));
+  if(d.a==='diff'){form.diff=true;submit()}if(d.a==='sure'){form[r.field==='pattern'||r.field==='model'?'sureP':'sure']=true;submit()}if(d.a==='back'){res=null;add()}if(d.a==='new'){res=form=null;q='';add();$('q').focus()}}}
+
+/* ---- report a problem ---- */
+let fb=null;
+function tell(){fb=fb||{text:''};const r=fb.r;let x='';
+ if(r?.s==='answer')x=`<div class="res ok" role="status"><h2>Try this</h2><p style="white-space:pre-line">${h(r.msg)}</p><p class="mute">Answer to: ${h(r.q)}</p><button class="pri" data-a="ok">This helped</button><button data-a="force">It did not help. Send it</button></div>`;
+ if(r?.s==='known')x=`<div class="res w" role="status"><h2>We know this problem</h2><p class="nm">${h(r.q)}</p><p>${r.status==='New'?'Emil has it on his list.':'The Odoo team is working on it.'}${r.msg?' '+h(r.msg):''}</p><button class="pri" data-a="me">Same for me. Tell me when it is fixed</button><button data-a="force">Mine is another problem. Send it</button></div>`;
+ if(r?.s==='sent')x=`<div class="res ok" role="status"><h2>Sent</h2><p>Emil and Geema have it now. You see the answer ${S.boss?'on the Dashboard':'in My messages'}.</p><button data-a="ok">Report another problem</button></div>`;
+ $('v').innerHTML=x||`<div class="stack"><h2 style="font-size:26px">What is wrong in Odoo?</h2>${r?.s==='ask'?`<div class="res w" role="status"><p class="nm">${h(r.msg)}</p></div>`:''}<label>Write it in your own words. Any language is fine.<textarea id="ft" maxlength="700" placeholder="Example: I cannot print the delivery note for order S00089" style="margin-top:4px;font-weight:400">${h(fb.text)}</textarea></label>
+ <div class="row"><label class="cam">${CAM}${fb.img?'Photo added':'Add a photo'}<input type="file" accept="image/*" id="fp" aria-label="Add a photo of the screen"></label><button class="pri g" id="fs">Send</button></div></div>`;
+ if($('ft')){$('ft').oninput=e=>fb.text=e.target.value;$('fp').onchange=async e=>{try{fb.img=await shrink(e.target.files[0]);tell()}catch{toast(SAY['bad photo'])}};$('fs').onclick=()=>send()}
+ else $('v').firstChild.onclick=async e=>{const a=e.target.closest('button')?.dataset.a;if(a==='ok'){fb=null;tell()}if(a==='force')send(1);if(a==='me')try{await call('me too',{id:r.id},'Saving…');fb=null;tell();toast('Saved. You see it when it is fixed.')}catch(x){fail(x)}}}
+async function send(force){try{const j=await call('feedback',{text:fb.text,img:fb.img||'',force:!!force,asked:fb.r?.s==='ask'},'One moment…');fb.r=j;tell();scrollTo(0,0)}catch(x){fail(x)}}
+
+/* ---- my messages ---- */
+const day=a=>{const d=new Date(a);return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+const ST={'':['w','A manager is checking'],added:['ok','Added to Odoo'],exists:['ok','Already in Odoo'],no:['','Not added'],undone:['','Removed by a manager']};
+function mine(){const L=[...S.items.map(x=>({at:x.at,t:x.name,c:ST[x.st]||['',''],r:x.st==='no'?x.res:''})),...S.notes.map(x=>({at:x.at,t:x.text,c:x.st==='Fixed'?['ok','Fixed']:x.st==='Closed'?['','Closed']:['w',x.st==='New'?'Sent to Emil':'The Odoo team is working on it'],r:x.reply}))].sort((a,b)=>a.at<b.at?1:-1);
+ $('v').innerHTML=L.length?`<ul class="list">${L.map(x=>`<li><b style="overflow-wrap:anywhere">${h(x.t)}</b><br><span class="st ${x.c[0]}">${h(x.c[1])}</span> <span class="mute">${h(day(x.at))}</span>${x.r?`<p>${h(x.r)}</p>`:''}</li>`).join('')}</ul>`:'<p>Nothing yet. What you add or report shows here.</p>'}
+
+/* ---- manager dashboard ---- */
+let dt='D',ed={};
+function dash(){const O=open_(),N=S.notes.filter(x=>x.st!=='Fixed'&&x.st!=='Closed'),A=S.items.filter(x=>x.st==='added'),wk=A.filter(x=>Date.now()-new Date(x.done)<6048e5);
+ $('v').innerHTML=`<div class="k"><div><b>${O.length}</b><span>need your decision</span></div><div><b>${wk.length}</b><span>added in 7 days</span></div><div><b>${wk.filter(x=>x.auto).length}</b><span>of them without you</span></div><div><b>${N.length}</b><span>open problems</span></div></div>
+ <div class="row seg" id="ds" style="margin-bottom:16px">${[['D','To decide',O.length],['P','Problems',notes_().length],['A','History','']].map(([k,l,n])=>`<button data-k="${k}" aria-pressed="${k===dt}">${l}${n?' '+n:''}</button>`).join('')}<button id="sy" style="margin-left:auto">Refresh from Odoo</button></div><div id="dl" class="stack"></div>`;
+ $('ds').onclick=async e=>{const b=e.target.closest('button');if(b?.dataset.k){dt=b.dataset.k;dash()}else if(b){try{const j=await call('sync',{},'Copying the lists from Odoo. This can take a minute…');dash();toast('Odoo has '+j.msg+'.')}catch(x){fail(x)}}};
+ $('dl').onclick=dClick;$('dl').oninput=e=>{const c=e.target.closest('[data-id]'),k=e.target.dataset.e;if(c&&k)(ed[c.dataset.id]=ed[c.dataset.id]||{})[k]=e.target.type==='checkbox'?e.target.checked:e.target.value};
+ const pic=x=>x.photo?`<button data-a="pic" data-p="${h(x.photo)}" style="justify-self:start">See the photo</button>`:'';
+ if(dt==='D')$('dl').innerHTML=O.map(x=>{const d={...x.d,...ed[x.id]},I=(k,l)=>`<label>${l}<input data-e="${k}" value="${h(d[k])}"></label>`,C=(k,l)=>`<label class="tick"><input type="checkbox" data-e="${k}"${d[k]?' checked':''}>${l}</label>`;return`<div class="it" data-id="${h(x.id)}"><div><h3>${h(x.name)}</h3><p>${h(x.why)}</p><p class="mute">${h(x.by)}, ${h(day(x.at))}</p></div>${pic(x)}<div class="f">${x.kind==='V'?I('make','Make')+I('model','Model'):I('size','Size')+I('load','Load and speed')+I('brand','Brand')+I('pattern','Model name')+I('code','Brand code')+`<label>Brand tier<select data-e="tier">${['','Premium','Mid-range','Budget'].map(o=>`<option${o===(d.tier||'')?' selected':''}>${o}</option>`).join('')}</select></label>`+`<label>Category<select data-e="sub">${[...new Set(['','Passenger','SUV & 4x4','Van & Light Truck','Truck & Bus','Forklift & Industrial','Trailer',d.sub||''])].map(o=>`<option${o===(d.sub||'')?' selected':''}>${h(o)}</option>`).join('')}</select></label>`+I('tube','Tube type')+I('country','Country')+I('oe','Car maker mark')}</div>${x.kind==='V'?'':`<div class="row">${C('rf','Run flat')}${C('xl','XL')}</div>`}<p class="err" role="alert"></p><div class="row"><button class="pri" data-a="yes">Add to Odoo</button><button data-a="no">Do not add</button></div></div>`}).join('')||'<p>Nothing to decide. The team can add normal tyres without you.</p>';
+ if(dt==='A')$('dl').innerHTML=`<ul class="list">${S.items.filter(x=>x.st).map(x=>`<li class="row" data-id="${h(x.id)}"><span class="g" style="min-width:220px"><b style="overflow-wrap:anywhere">${h(x.name)}</b><br><span class="st ${(ST[x.st]||[])[0]}">${h((ST[x.st]||[])[1])}</span> <span class="mute">${h(x.by)}, ${h(day(x.done))}${x.auto?', by itself':''}</span></span>${x.oid&&S.odoo?`<a href="${h(S.odoo)}/web#id=${h(x.oid)}&model=${x.kind==='V'?'fleet.vehicle.model':'product.template'}&view_type=form" target="_blank" rel="noopener">Open in Odoo</a>`:''}${x.st==='added'?'<button data-a="undo">Undo</button>':''}</li>`).join('')||'<li>Nothing yet.</li>'}</ul>`;
+ if(dt==='P')$('dl').innerHTML=(N.length?'<button data-a="copy" style="justify-self:start">Copy new problems for the Odoo team</button>':'')+[...N,...S.notes.filter(x=>x.st==='Fixed'||x.st==='Closed')].map(x=>{const d={st:x.st,reply:x.reply,...ed[x.id]};return`<div class="it" data-id="${h(x.id)}"><div><h3>${h(x.text)}</h3><p class="mute">${h(x.by)}, ${h(day(x.at))}${x.also?'. Also: '+h(x.also):''}</p></div>${pic(x)}<div class="f"><label>Status<select data-e="st">${['New','With the Odoo team','Fixed','Closed'].map(o=>`<option${o===d.st?' selected':''}>${o}</option>`).join('')}</select></label><label>Reply to the team<input data-e="reply" value="${h(d.reply)}" maxlength="600"></label></div><label class="tick"><input type="checkbox" data-e="teach"${d.teach?' checked':''}>Give this reply next time someone asks the same</label><button data-a="save" class="pri" style="justify-self:start">Save</button></div>`}).join('')||'<p>No problems reported.</p>'}
+async function dClick(e){const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,c=b.closest('[data-id]'),id=c?.dataset.id,x=[...S.items,...S.notes].find(i=>i.id===id);
+ try{
+  if(a==='pic'){const j=await call('pic',{id:b.dataset.p},'Opening…'),i=new Image();i.alt='Photo from the team';i.src='data:image/jpeg;base64,'+j.img;b.replaceWith(i)}
+  if(a==='copy'){await navigator.clipboard.writeText(S.notes.filter(n=>n.st==='New').map((n,i)=>`${i+1}. ${n.text}${n.also?' (also: '+n.also+')':''}`).join('\n'));toast('Copied. Paste it in the feedback doc.')}
+  if(a==='undo'){if(b.dataset.sure){await call('undo',{id},'Archiving in Odoo…');dash();toast('Archived in Odoo.')}else{b.dataset.sure=1;b.textContent='Yes, archive it'}}
+  if(a==='no'){await call('decline',{id},'Saving…');dash();toast('Not added.')}
+  if(a==='yes'){const j=await call('approve',{id,item:{...x.d,...ed[id],diff:b.dataset.diff==='1',newBrand:b.dataset.nb==='1'}},'Checking Odoo, then adding…'),v=j.v;
+   if(v.s==='added'||v.s==='exists'){delete ed[id];dash();toast(v.s==='added'?'Added to Odoo.':'It was already in Odoo.')}
+   else{c.querySelector('.err').textContent=v.s==='similar'?'Odoo has: '+v.list.map(o=>o.name).join(', ')+'. Press again if this one is different.':v.msg+(v.newBrand?' Press again to create the brand.':'');if(v.s==='similar'){b.dataset.diff='1';b.textContent='It is different. Add it'}if(v.newBrand){b.dataset.nb='1';b.textContent='Create the brand and add'}}}
+  if(a==='save'){const d={st:x.st,reply:x.reply,...ed[id]};await call('answer',{id,status:d.st,reply:d.reply,teach:!!d.teach},'Saving…');delete ed[id];dash();toast('Saved. The team sees it.')}
+ }catch(x){fail(x)}}
+
+/* ---- users: super admin and a second code ---- */
+let U=null,ue=null;
+function users(){const m=$('m');if(!U){m.innerHTML=`<div class="stack" style="max-width:360px"><h1 style="font-size:28px">Admin code</h1><label>6 digits<input id="ac" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><p class="err" id="ae" role="alert"></p><button class="pri" id="ag">Open users</button></div>`;
+  $('ag').onclick=async()=>{try{U=(await call('userUnlock',{code:$('ac').value},'Checking…')).users;users()}catch(x){$('ae').textContent=errT(x)}};return}
+ if(ue){const u=ue,ck=(g,L)=>L.map(o=>`<label class="tick"><input type="checkbox" data-g="${g}" value="${o}"${u[g].includes(o)?' checked':''}>${o}</label>`).join('');
+  m.innerHTML=`<div class="stack"><h1 style="font-size:28px">${u.old?h(u.old):'New person'}</h1><div class="f"><label>Name<input id="un" value="${h(u.name)}" maxlength="30"></label><label>Level<select id="ul">${['Team','Manager','Super admin','Basic'].map(o=>`<option${o===u.level?' selected':''}>${o}</option>`).join('')}</select></label></div><div><b>Apps</b><div class="row">${ck('apps',['Stock count','Odoo'])}</div></div><div><b>Shops</b><div class="row">${ck('shops',['Al Quoz','DIP'])}</div></div><label class="tick"><input type="checkbox" id="uo"${u.on?' checked':''}>Can log in</label>${u.old?`<label class="tick"><input type="checkbox" id="up">Make a new PIN</label>`:''}<p class="err" id="ue" role="alert"></p><div class="row"><button class="pri" id="us">Save</button><button id="uc">Cancel</button></div></div>`;
+  $('uc').onclick=()=>{ue=null;users()};$('us').onclick=async()=>{const g=k=>[...m.querySelectorAll(`[data-g=${k}]:checked`)].map(x=>x.value),d={old:u.old,name:$('un').value,level:$('ul').value,apps:g('apps'),shops:g('shops'),on:$('uo').checked,newPin:!!$('up')?.checked};
+   try{const j=await call('userSave',{user:d},'Saving…');U=j.users;ue=null;users();if(j.pin)$('np').innerHTML=`<div class="res ok" role="status"><h2>PIN for ${h(d.name)}: ${h(j.pin)}</h2><p>Write it down now. It is not shown again.</p></div>`}catch(x){$('ue').textContent=errT(x)}};return}
+ m.innerHTML=`<div class="stack"><div id="np"></div><ul class="list">${U.map((u,i)=>`<li class="row"><span class="g"><b>${h(u.name)}</b> ${u.on?'':'<span class="st w">Blocked</span>'}<br><span class="mute">${h(u.level)}. ${h(u.apps.join(', ')||'No apps')}. ${h(u.shops.join(', '))}</span></span><button data-i="${i}">Change</button></li>`).join('')}</ul><button class="pri" id="ua" style="justify-self:start">Add a person</button></div>`;
+ $('ua').onclick=()=>{ue={name:'',level:'Team',apps:['Stock count','Odoo'],shops:['Al Quoz'],on:true};users()};m.querySelector('.list').onclick=e=>{const i=e.target.closest('button')?.dataset.i;if(i){ue={...U[i],old:U[i].name};users()}}}
+
+/* ---- start ---- */
+const s=ls.get('tm_s');if(!API&&!window.DEMO)$('pinErr').textContent='This page is not connected yet.';
+else if(s&&s.exp>Date.now()&&s.me?.me){tok=s.tok;exp=s.exp;S=s.me;$('pin').hidden=true;go('home');call('state').then(()=>view==='home'&&draw()).catch(()=>{})}else ls.set('tm_s',null);
+const typing=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+setInterval(()=>{if(tok&&Date.now()>exp)leave('New day. Enter your PIN.');else if(tok&&document.visibilityState==='visible')call('state').then(()=>{if(!typing()&&(view==='home'||view==='odoo'&&(tab==='mine'||tab==='dash'&&!Object.keys(ed).length)))draw()}).catch(()=>{})},60000);
+if('serviceWorker'in navigator&&!window.DEMO)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
