@@ -1,8 +1,8 @@
 // Keeps the app and the product list on the phone, so it opens fast and works on weak signal.
-// Pages (index.html, config.js) come from the network first, the stored copy only if the network is slow or down.
+// Pages (index.html, config.js, guide.js) come from the network first, the stored copy only if the network is slow or down.
 // Everything else (product list, logo, icons) opens from the stored copy and refreshes in the background.
 const CACHE = 'team-v1';
-const CORE = ['./', 'index.html', 'config.js', 'stock/products.json', 'logo.png', 'icon-192.png', 'manifest.webmanifest', 'stock/', 'stock/index.html', 'stock/config.js'];
+const CORE = ['./', 'index.html', 'config.js', 'guide.js', 'stock/products.json', 'logo.png', 'icon-192.png', 'manifest.webmanifest', 'stock/', 'stock/index.html', 'stock/config.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return; // never touches the Google Sheet calls
-  const page = req.mode === 'navigate' || /\/(index\.html|config\.js)?$/.test(url.pathname) || url.pathname.endsWith('config.js');
+  const page = req.mode === 'navigate' || /\/(index\.html|config\.js)?$/.test(url.pathname) || url.pathname.endsWith('config.js') || url.pathname.endsWith('guide.js');
   e.respondWith(page ? networkFirst(req) : staleWhileRevalidate(req));
 });
 
@@ -26,7 +26,7 @@ async function networkFirst(req) {
   const cache = await caches.open(CACHE);
   try {
     const res = await Promise.race([
-      fetch(req),
+      fetch(req, { cache: 'no-cache' }), // always ask for the newest page, not the copy the browser keeps for 10 minutes
       new Promise((_, no) => setTimeout(() => no(new Error('slow')), 4000))
     ]);
     if (res.ok) cache.put(req, res.clone());
