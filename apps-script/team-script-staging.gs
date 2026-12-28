@@ -20,7 +20,7 @@ const ENV = 'staging'; // staging or live, set by build.py. Staging refuses live
 const STOCK_SHEET = '1blBjpBxlLYTSH_dI1Wz19rwQUpB9WmRzVK712J6A5nM'; // only its Users tab is used here
 const LIVE = 'https://mathyotyres.odoo.com';
 const SHOPS = ['Al Quoz', 'DIP'], APPS = ['Stock count', 'Odoo', 'Auditor'], LEVELS = ['Super admin', 'Manager', 'Team', 'Basic'];
-const CHECKER = 'Emil', CHECKS_A_DAY = 60, ADDS_A_DAY = 40, MAX_FAILS = 10, CELL = 45000, CELLS = 8;
+const CHECKER = 'Test Admin', CHECKS_A_DAY = 60, ADDS_A_DAY = 40, MAX_FAILS = 10, CELL = 45000, CELLS = 8;
 const COLS = ['Name','Product Type','Track Inventory','Tracking','Product Category','Category Type','Sub Category','Unit of Measure','Sales Price','Cost','Barcode','Service Product','Brand','Brand Code','Brand Tier','Country of Origin','HS Code','Warranty Period','Lot Required','Width','Aspect Ratio','Rim Diameter','Load Index','Speed Rating','Pattern','OE Marking','Run Flat Specification','Load Specification','Tube Type'];
 const STD = {'Name':'name','Product Type':'type','Track Inventory':'is_storable','Tracking':'tracking','Product Category':'categ_id','Unit of Measure':'uom_id','Sales Price':'list_price','Cost':'standard_price','Barcode':'barcode'};
 const FIXED = {'Product Type':'Goods','Track Inventory':'TRUE','Tracking':'By Quantity','Product Category':'Tyres','Category Type':'Tyres','Unit of Measure':'Units','Service Product':'Tyre Fitting','Warranty Period':'1 year','Lot Required':'FALSE'};
