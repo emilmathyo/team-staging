@@ -48,6 +48,7 @@ function onOpen() {
     .addItem('Disconnect', 'disconnect').addToUi();
 }
 function connect() {
+  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
   const ui = SpreadsheetApp.getUi(), P = PropertiesService.getScriptProperties();
   let url = LIVE;
   if (ENV !== 'live') {
@@ -150,6 +151,7 @@ const MEMO = {}; // inside one call the same read is done once
 function odooR_(m, f, b) { const k = m + f + JSON.stringify(b); return MEMO[k] || (MEMO[k] = odoo_(m, f, b)); }
 /* Finds the technical name of every column by its Odoo label. A name typed in column B of the Fields tab wins. */
 function testConnection() {
+  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL); // outside the try, so Google asks for a permission that is missing
   try {
     const F = odoo_('product.template', 'fields_get', { attributes: ['string', 'type', 'relation'] });
     const sh = tab_('Fields'), old = {};
