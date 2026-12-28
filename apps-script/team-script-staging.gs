@@ -472,7 +472,8 @@ function handle_(q) {
   if (q.action === 'login') {
     const A = P.getProperties(), hd = devHash_(q.dev), T = hd && A['d_' + hd] ? JSON.parse(A['d_' + hd]) : null, fk = T ? 'fd_' + hd : 'fails', fails = Number(cache.get(fk) || 0); // an approved phone has its own count, so a stranger cannot lock the team out
     if (fails >= MAX_FAILS) return { ok: false, error: 'locked' };
-    const pin = String(q.pin || ''), u = /^\d{4,6}$/.test(pin) ? users_().filter(x => samePin_(x.pin, pin))[0] : null;
+    const pin = String(q.pin || ''), find = () => users_().filter(x => samePin_(x.pin, pin))[0]; let u = null;
+    if (/^\d{4,6}$/.test(pin)) { u = find(); if (!u && cache.get('users')) { cache.remove('users'); u = find(); } } // a PIN that was just changed in the sheet works at once
     if (!u) { cache.put(fk, String(fails + 1), 1800); if (fails + 1 === MAX_FAILS) log_(T ? T.n || 'Shop iPad' : 'Unknown phone', 'Login locked', MAX_FAILS + ' wrong PINs'); return { ok: false, error: 'bad pin' }; }
     const stop = devGate_(u, T, hd, q, A); if (stop) return stop; CUR.dev = T; CUR.on = A.SEC === '1';
     const token = Utilities.getUuid() + Utilities.getUuid(), exp = (Math.floor((Date.now() + 144e5) / 864e5) + 1) * 864e5 - 144e5; // midnight in Dubai
