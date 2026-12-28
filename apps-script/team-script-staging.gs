@@ -464,6 +464,7 @@ function doPost(e) {
   try { return out_(handle_(JSON.parse(e.postData.contents))); }
   catch (err) { console.error(err); return out_({ ok: false, error: 'server', msg: /^(Odoo|Not connected|The Odoo|No tyre)/.test(err.message || '') ? cut_(err.message, 300) : '' }); }
 }
+const GUIDES = ['home', 'att', 'odoo', 'users', 'stock'], guides_ = u => (PropertiesService.getScriptProperties().getProperty('guide_' + u.name) || '').split(',').filter(Boolean);
 const isBoss_ = u => u.apps.indexOf('Odoo') >= 0 && (u.level === 'Manager' || u.level === 'Super admin');
 let CUR = {}; // the phone of this request
 function handle_(q) {
@@ -487,6 +488,9 @@ function handle_(q) {
   if (q.action === 'logout') { P.deleteProperty('w_' + t); return { ok: true }; }
   if (q.action === 'stockPass') return stockPass_(me, s);
   if (q.action === 'state') return Object.assign({ ok: true }, state_(me));
+  if (q.action === 'guide') return locked_(() => { // a short guide was shown: never again for this person, on any phone
+    const L = guides_(me), id = String(q.id); if (GUIDES.indexOf(id) >= 0 && L.indexOf(id) < 0) P.setProperty('guide_' + me.name, L.concat(id).join(',')); return Object.assign({ ok: true }, state_(me));
+  });
   if (q.action === 'pinChange') return pinChange_(q, me, s, t);
   if (String(q.action).indexOf('att') === 0) return attAction_(q, me);
   if (String(q.action).indexOf('user') === 0) return userAction_(q, me, s, t);
@@ -552,7 +556,7 @@ function bossAction_(q, me) {
 }
 /* What the page shows: a manager sees everyone, the team sees its own */
 function state_(u) {
-  const o = { me: pub_(u), sec: !!CUR.on, shared: !!(CUR.dev && CUR.dev.k === 'shop'), devWait: u.level === 'Super admin' ? devWait_().length : 0, att: true, boss: isBoss_(u), items: [], notes: [] }; if (u.apps.indexOf('Odoo') < 0) return o;
+  const o = { me: pub_(u), guides: guides_(u), sec: !!CUR.on, shared: !!(CUR.dev && CUR.dev.k === 'shop'), devWait: u.level === 'Super admin' ? devWait_().length : 0, att: true, boss: isBoss_(u), items: [], notes: [] }; if (u.apps.indexOf('Odoo') < 0) return o;
   const url = PropertiesService.getScriptProperties().getProperty('URL') || '', S = tab_('Setup').getRange(1, 1, 5, 2).getValues();
   const W = tab_('Checks'), wl = W.getLastRow(), C = wl < 2 ? [] : W.getRange(2, 6, wl - 1, 1).getValues().map(r => r[0]);
   o.wait = C.filter(x => x === 'wait').length; o.answered = C.filter(x => x === 'answered').length; o.checker = u.name === CHECKER;

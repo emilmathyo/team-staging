@@ -185,7 +185,7 @@ function back_(){const v=ls.get('tm_v');if(!v||v.who!==S.me.name)return go('home
 addEventListener('pagehide',keepView);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')keepView()});
 function draw(){keepView();closePad();$('home').hidden=view==='home';$('ttl').textContent=view==='home'?'':view==='odoo'?'Odoo':view==='me'?'Settings':view==='att'?'Attendance':'Users';({home,odoo,users,me,att})[view]();guide_()}
 /* the short guides, see guide.js. Each one opens by itself the first time */
-const gc_=()=>({name:S.me.name,apps:[...(S.att?['Attendance']:[]),...S.me.apps,'Settings'],team:S.me.level==='Super admin',boss:S.boss,checker:!!S.checker,fix:S.fix?.tab?(S.me.level==='Team'?'To fix':'Auditor'):'',manager:S.me.level==='Super admin'});
+const gc_=()=>({seen:S.guides,tell:id=>call('guide',{id}).catch(()=>{}),name:S.me.name,apps:[...(S.att?['Attendance']:[]),...S.me.apps,'Settings'],team:S.me.level==='Super admin',boss:S.boss,checker:!!S.checker,fix:S.fix?.tab?(S.me.level==='Team'?'To fix':'Auditor'):'',manager:S.me.level==='Super admin'});
 function guide_(){if(window.Guide&&['home','att','odoo'].includes(view))Guide.first(view,gc_())}
 const open_=()=>S.items.filter(x=>!x.st||S.boss&&x.st==='pick'),pick_=()=>S.items.filter(x=>x.st==='pick'&&x.by===S.me.name),notes_=()=>S.notes.filter(x=>x.st==='New');
 const IC={clock:'<circle cx="21" cy="21" r="16" fill="#0b7a57"/><circle cx="21" cy="21" r="11.500" fill="#fff"/><path d="M21 14v7l5 3" stroke="#0b7a57" stroke-width="3"/>',

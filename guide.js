@@ -106,7 +106,7 @@ function close() { if (!box) return; removeEventListener('keydown', keys, true);
 function show(id, c, end) {
   close(); if (!document.getElementById('gdc')) { const s = document.createElement('style'); s.id = 'gdc'; s.textContent = CSS; document.head.append(s); }
   const [t, all] = G[id]({ ...c, name: esc(c.name) }), L = all.filter(Boolean); let i = 0, f = 0, x0 = null; back = document.activeElement;
-  const done = () => { const a = read(); (a[c.name] = a[c.name] || {})[id] = 1; try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} close(); if (end) end(); };
+  const done = () => { close(); if (end) end(); };
   const step = n => { if (n >= L.length) return done(); if (n < 0) return; if (n !== i) f = 0; i = n; const [p0, h, b] = typeof L[i] === 'function' ? L[i]() : L[i], F = Array.isArray(p0) ? p0 : null, end_ = F && f === F.length - 1, p = F ? F[f] + `<span class="gh${end_ ? ' ok' : ''}" role="status">${end_ ? '✓ Well done. This was only practice' : 'Practice: press the marked button'}</span>` : p0, last = i === L.length - 1;
     box.innerHTML = `<div class="gb" role="dialog" aria-modal="true" aria-labelledby="gdh"><div class="ga${F ? ' pr' : ''}"><span class="gk">${t}</span>${last ? '' : '<button class="gx" data-g="x">Skip</button>'}${p}</div><div class="gt"><h2 id="gdh" tabindex="-1">${h}</h2><p>${b}</p></div><div class="gn"><span class="gp" role="img" aria-label="Step ${i + 1} of ${L.length}">${L.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</span>${i ? '<button data-g="b">Back</button>' : ''}<button class="go" data-g="n">${last ? id === 'icon' ? 'Done' : 'Start' : 'Next'}</button></div></div>`;
     (f && box.querySelector('.tp') || box.querySelector(f ? '.go' : 'h2')).focus({ preventScroll: true }); };
@@ -116,5 +116,13 @@ function show(id, c, end) {
   keys = e => { if (e.key === 'Escape') done(); else if (e.key === 'ArrowRight') step(i + 1); else if (e.key === 'ArrowLeft') step(i - 1); else if (e.key === 'Tab') { const B = [...box.querySelectorAll('button')], k = B.indexOf(document.activeElement); B[(k + (e.shiftKey ? -1 : 1) + B.length) % B.length].focus(); } else { if (/^\d$/.test(e.key)) e.stopPropagation(); return; } e.preventDefault(); e.stopPropagation(); };
   box.redo = () => { if (L[i] === addIcon) step(i); }; addEventListener('keydown', keys, true); step(0);
 }
-window.Guide = { canAdd: phone && !icon, show, close, first: (id, c) => { if (!box && !(read()[c.name] || {})[id]) show(id, c); } };
+/* Once per person: remembered with the login (c.seen, c.tell) and on this phone. It counts from the moment it is shown, so a refresh or a log out halfway does not bring it back. */
+const told = {};
+function first(id, c) {
+  if (box) return; const a = read(), here = (a[c.name] || {})[id], there = (c.seen || []).includes(id);
+  if (!here) { (a[c.name] = a[c.name] || {})[id] = 1; try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
+  const k = c.name + '|' + id, now = told[k]; told[k] = 1; if (!there && !now && c.tell) c.tell(id);
+  if (!here && !there && !now) show(id, c);
+}
+window.Guide = { canAdd: phone && !icon, show, close, first };
 })();
