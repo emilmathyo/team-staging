@@ -8,6 +8,7 @@
  *
  * Adding a tyre: the person types it in one box. If Odoo does not have it, it waits in the Checks tab. Emil presses one button, his
  * private Claude page (his own Claude plan, no API key) searches public websites and writes the answers in the Checks tab.
+ * Batteries work the same way (battery_, batFinish_). The page shows them only when state_ says bat: true.
  * finish_ then adds a tyre when the size is real, the brand is in Odoo, live Odoo does not have it, a website or photo confirms it
  * and it is exactly what the person typed. If it is not exact, the person gets a question with the real tyres to choose from.
  * Everything else waits for a manager. Entries that somebody typed into Odoo by hand without the structure are ignored (bad_).
@@ -26,8 +27,12 @@ const STD = {'Name':'name','Product Type':'type','Track Inventory':'is_storable'
 const FIXED = {'Product Type':'Goods','Track Inventory':'TRUE','Tracking':'By Quantity','Product Category':'Tyres','Category Type':'Tyres','Unit of Measure':'Units','Service Product':'Tyre Fitting','Warranty Period':'1 year','Lot Required':'FALSE'};
 const SUBS = ['Passenger', 'SUV & 4x4', 'Van & Light Truck', 'Truck & Bus', 'Forklift & Industrial', 'Trailer'];
 const YEARS = '2024,2025,2026';
+/* batteries: the same columns as "Import to Odoo", names and codes as in the tabs Batteries-Notes and Brand-Codes of the product master */
+const BCOLS = ['Size Code', 'Standard', 'Capacity (Ah)', 'CCA', 'Technology', 'Series'], BNEED = ['Size Code', 'Standard', 'Capacity (Ah)', 'Technology', 'Series'];
+const BSUBS = ['Car & SUV', 'Truck & Bus', 'Motorcycle', 'Special Batteries'], BSTD = ['JIS', 'DIN', 'BCI'], BTECH = ['Flooded', 'EFB', 'AGM', 'Gel'];
+const BBRANDS = { 'ACDelco': 'ACD Mid-range', 'Amaron': 'AMA Premium', 'Bosch': 'BOS Premium', 'Deta': 'DET Mid-range', 'Duracell': 'DUR Mid-range', 'Eastman': 'EAS Budget', 'Energizer': 'ENE Premium', 'Eveready': 'EVE Mid-range', 'FIAMM': 'FIA Premium', 'Hugel': 'HUG Mid-range', 'INCI AKU': 'INC Mid-range', 'Kays': 'KAY Budget', 'Leoch': 'LEO Mid-range', 'Optima': 'OPT Premium', 'SF Sonic': 'SFS Mid-range', 'UPLUS': 'UPL Budget', 'Varta': 'VAR Premium', 'Volta': 'VOL Budget', 'Zeetex': 'ZEE Budget' };
 const TABS = {
-  'Setup': ['Status', ''], 'Fields': ['Column', 'Odoo field', 'Type', 'Note'], 'Odoo tyres': ['Name', 'Brand'], 'Odoo vehicles': ['Make', 'Model'],
+  'Setup': ['Status', ''], 'Fields': ['Column', 'Odoo field', 'Type', 'Note'], 'Odoo tyres': ['Name', 'Brand'], 'Odoo vehicles': ['Make', 'Model'], 'Odoo batteries': ['Name', 'Brand', 'Size'],
   'Requests': ['Id', 'Sent at', 'Sent by', 'Kind', 'Name', 'Details', 'Photo', 'Status', 'Result', 'Done at'],
   'Photos': ['Id', 'At', 'By', '1', '2', '3', '4', '5', '6', '7', '8'], 'Log': ['At', 'Who', 'What', 'Details'],
   'Feedback': ['Id', 'Sent at', 'Sent by', 'Text', 'Photo', 'Status', 'Reply', 'Also reported by', 'Updated at', 'Ticket'], 'Answers': ['Question', 'Answer'],
@@ -44,7 +49,7 @@ function onOpen() {
     .addItem('4. Connect the check', 'connectCheck')
     .addItem('5. Approve a phone or iPad', 'approveDevice')
     .addItem('6. Security on or off', 'securitySwitch')
-    .addItem('Refresh the tyre and car lists', 'syncLists')
+    .addItem('Refresh the lists from Odoo', 'syncLists')
     .addItem('Disconnect', 'disconnect').addToUi();
 }
 function connect() {
@@ -156,20 +161,32 @@ function testConnection() {
     const F = odoo_('product.template', 'fields_get', { attributes: ['string', 'type', 'relation'] });
     const sh = tab_('Fields'), old = {};
     sh.getDataRange().getValues().slice(1).forEach(r => { if (r[0] && r[1] && r[3] === 'set by hand') old[r[0]] = r[1]; });
-    const bad = [], rows = COLS.map(l => {
+    const bad = [], bat = [], rows = COLS.concat(BCOLS).map(l => {
       const c = old[l] && F[old[l]] ? [old[l]] : STD[l] && F[STD[l]] ? [STD[l]] : Object.keys(F).filter(n => String(F[n].string).trim().toLowerCase() === l.toLowerCase());
+      if (BCOLS.indexOf(l) >= 0 && !old[l]) { const b = batCol_(F, l); if (!b[1] && BNEED.indexOf(l) >= 0) bat.push(l); return b; }
       if (c.length !== 1) bad.push(l);
       return [l, c.length === 1 ? c[0] : '', c.length === 1 ? F[c[0]].type + (F[c[0]].relation ? ' ' + F[c[0]].relation : '') : '', old[l] ? 'set by hand' : c.length > 1 ? 'choose one: ' + c.join(', ') : c.length ? '' : 'not found'];
     });
     sh.clearContents(); sh.getRange(1, 1, rows.length + 1, 4).setValues([TABS.Fields].concat(rows));
     let v = 'Cars ready.'; try { odoo_('fleet.vehicle.model', 'search_read', { domain: [], fields: ['name', 'brand_id'], limit: 1 }); } catch (e) { v = 'Cars not available: ' + e.message; }
     if (bad.length) return status_('Needs help', 'Connected, but these columns are not clear: ' + bad.join(', ') + '. In the Fields tab type the Odoo field in column B and "set by hand" in column D, then test again. ' + v);
-    return status_('Ready', 'Connected to ' + PropertiesService.getScriptProperties().getProperty('URL') + '. All ' + rows.length + ' tyre columns found. ' + v);
+    return status_('Ready', 'Connected to ' + PropertiesService.getScriptProperties().getProperty('URL') + '. All ' + rows.length + ' columns read. ' + v + (bat.length ? ' Batteries not ready, not found: ' + bat.join(', ') + '.' : ' Batteries ready.'));
   } catch (e) { return status_('Problem', e.message); }
 }
 function fields_() {
   if (tab_('Setup').getRange(1, 2).getValue() !== 'Ready') throw new Error('The Odoo connection is not ready. Open the bridge sheet and use Odoo > 2. Test the connection.');
   const m = {}; tab_('Fields').getDataRange().getValues().slice(1).forEach(r => { if (r[0]) m[r[0]] = { n: r[1], rel: String(r[2]).split(' ')[1] || '' }; }); return m;
+}
+/* a battery column by its Odoo label. When more fields have the same label, the one with "batter" in its name */
+function batCol_(F, l) {
+  const is = (n, x) => String(F[n].string).trim().toLowerCase() === x.toLowerCase(); let c = Object.keys(F).filter(n => is(n, l) || is(n, 'Battery ' + l) || (l === 'Capacity (Ah)' && is(n, 'Capacity')));
+  if (c.length > 1) { const b = c.filter(n => /batter/.test(n)); if (b.length) c = b; }
+  return c.length === 1 ? [l, c[0], F[c[0]].type + (F[c[0]].relation ? ' ' + F[c[0]].relation : ''), ''] : [l, '', '', c.length ? 'choose one: ' + c.join(', ') : 'not found'];
+}
+function batFields_() { // finds the battery columns by itself the first time, also when "Test the connection" was done before batteries existed
+  let F = fields_(); if (BCOLS.some(l => !F[l])) { const O = odoo_('product.template', 'fields_get', { attributes: ['string', 'type', 'relation'] }); BCOLS.filter(l => !F[l]).forEach(l => tab_('Fields').appendRow(batCol_(O, l))); F = fields_(); }
+  const no = BNEED.filter(l => !F[l].n); if (no.length) throw new Error('Odoo: these battery columns are not clear: ' + no.join(', ') + '. Look in the Fields tab of the bridge sheet.');
+  return F;
 }
 const val_ = v => Array.isArray(v) ? String(v[1] == null ? '' : v[1]) : v === false || v == null ? '' : String(v);
 
@@ -316,15 +333,143 @@ function car_(d, me, boss) {
   return say('added', { name: name, id: id, make: mk, model: md });
 }
 
-/* ==== copies the names in Odoo to two tabs, so the phone can search while the person types ==== */
+/* ==== batteries ====
+   Name: [Size] [Capacity]Ah [Brand] [Series] [Technology]. No capacity for DIN, because it is in the size. No technology when it is Flooded.
+   DIN74 Varta Silver Dynamic, DIN70 Bosch S5 AGM, 55D23L 60Ah ACDelco. No year variants: the production date is not part of the product. */
+function batSize_(t) {
+  const q = String(t || '').toUpperCase().trim(), z = q.replace(/\s+/g, ''), k = z.replace(/-/g, ''); let m;
+  if (m = k.match(/^(?:DIN(\d{2,3})|(\d{2,3})DIN)$/)) return { label: 'DIN' + (m[1] || m[2]), std: 'DIN', cap: String(+(m[1] || m[2])) };
+  if (/^(H[3-9]|LN[0-6])$/.test(k)) return { label: k, std: 'DIN', cap: '' };
+  if (/^(\d{2}[A-Z]?-7|\d{2}-\d{2}S|\d{2}A7\d|1150|1151|S2000|M27|[468]D)$/.test(z)) return { label: z, std: 'BCI', cap: '' };
+  if (m = z.match(/^BCI-?(\d{2}[A-Z]?)$/)) return { label: 'BCI' + m[1], std: 'BCI', cap: '' };
+  if (/^[MNQST]?\d{2,3}[A-H]R?\d{2}[LRK]?S?$/.test(k)) return { label: k, std: 'JIS', cap: '', side: /^[MNQST]?\d{2,3}[BD]\d{2}S?$/.test(k) }; // side: L or R is missing
+  if (m = z.match(/^NX-?(\d{3})-?(\d)([LR]?)$/)) return { label: 'NX' + m[1] + '-' + m[2] + m[3], std: 'JIS', cap: '' };
+  if (/^(N\d{2,3}[LR]?|NS\d{2,3}Z?[LR]?S?)$/.test(k)) return { label: k, std: 'JIS', cap: '' };
+  return null;
+}
+/* Reads one line in any order: "varta agm 70ah din 70" */
+function batLine_(text, brands) {
+  let s = ' ' + String(text || '').replace(/[,;()]+/g, ' ') + ' ', cap = '', cca = '', tech = '', brand = '', p = null;
+  s = s.replace(/\s(\d{2,3})\s*AH(?=\s)/i, (x, n) => { cap = String(+n); return ' '; }).replace(/\s(\d{3,4})\s*(?:CCA|A|EN)(?=\s)/i, (x, n) => { cca = n; return ' '; });
+  let w = s.trim().split(/\s+/).filter(Boolean);
+  for (let k = Math.min(3, w.length); k > 0 && !p; k--) for (let i = 0; i + k <= w.length && !p; i++) { const x = batSize_(w.slice(i, i + k).join(' ')); if (x) { p = x; w.splice(i, k); } }
+  if (!p) { const e = w.filter(x => /^[56]\d{4}$/.test(x))[0]; if (e) { const n = (+e[0] - 5) * 100 + +e.slice(1, 3); if (n >= 35 && n <= 230) p = { label: 'DIN' + n, std: 'DIN', cap: String(n) }; } } // European number: 57412 is 74 Ah. It stays in the words
+  w = w.filter(x => { const m = x.match(/^(AGM|EFB|GEL|FLOODED)$/i); if (m && !tech) tech = { AGM: 'AGM', EFB: 'EFB', GEL: 'Gel', FLOODED: 'Flooded' }[m[1].toUpperCase()]; return !m; });
+  [0, 1].forEach(fuzzy => { for (let n = Math.min(3, w.length); n > 0 && !brand; n--) for (let k = 0; k + n <= w.length && !brand; k++) { const q = w.slice(k, k + n).join(''), b = fuzzy ? near_(q, brands)[0] : brands.filter(x => sq_(x) === sq_(q))[0]; if (b) { brand = b; w.splice(k, n); } } });
+  w = w.filter(x => !/^(12v|24v|12|24|volts?|20\d\d|batter(y|ies)|car|new|mf|maintenance|free|start|stop|start-stop|cca|en)$/i.test(x));
+  return { p: p, cap: cap, cca: cca, tech: tech, brand: brand, words: w };
+}
+const batTech_ = v => BTECH.filter(x => sq_(x) === sq_(v))[0] || '';
+const batName_ = b => [b.size, b.std !== 'DIN' && b.cap ? b.cap + 'Ah' : '', b.brand, b.series, b.tech && b.tech !== 'Flooded' ? b.tech : ''].filter(Boolean).join(' ');
+const batBad_ = r => !r[1] || !r[2]; // typed in Odoo by hand, without a brand or a size code
+const batBrands_ = () => uniq_(rows_('Odoo batteries', 3).filter(r => !batBad_(r)).map(r => r[1]).concat(Object.keys(BBRANDS))).filter((x, i, A) => A.findIndex(y => sq_(y) === sq_(x)) === i).sort();
+const batSub_ = s => /^\d{2,3}[E-H]\d{2}|^N(X|1\d\d|200)|^DIN(1[2-9]\d|2\d\d)$|^[468]D$/.test(s) ? 'Truck & Bus' : 'Car & SUV';
+const batCols_ = c => ({ size: c['Size Code'], std: c['Standard'], cap: c['Capacity (Ah)'], cca: c['CCA'], tech: c['Technology'], series: c['Series'], sub: c['Sub Category'], code: c['Brand Code'], tier: c['Brand Tier'], country: c['Country of Origin'] });
+const batGuess_ = t => { const L = batLine_(t, batBrands_()); return { size: L.p ? L.p.label : '', std: L.p ? L.p.std : '', cap: L.cap || (L.p ? L.p.cap : ''), cca: L.cca, brand: L.brand, series: L.words.join(' '), tech: L.tech }; };
+
+/* The same answers as tyre_: fix | exists | similar | check | added, and new with o.dry */
+function battery_(d, me, boss, o) {
+  o = o || {}; const F = batFields_(), say = (s, x) => Object.assign({ s: s }, x), p = batSize_(d.size);
+  const b = { size: p ? p.label : cut_(d.size, 20).toUpperCase().replace(/\s/g, ''), std: BSTD.indexOf(d.std) >= 0 ? d.std : p ? p.std : '', cap: (String(d.cap || '').match(/\d+/) || [''])[0] || (p ? p.cap : ''), cca: (String(d.cca || '').match(/\d{2,4}/) || [''])[0], brand: cut_(d.brand, 40), series: cut_(d.series, 60), tech: batTech_(d.tech) };
+  if (!p && !(boss && b.std && (b.size || b.cap))) return say('fix', { field: 'size', msg: boss ? 'I do not know this size. Choose the standard, and fill in the size or the capacity.' : 'I cannot read this size. Write it as it is on the battery, for example 55D23L or DIN74.' });
+  if (p && p.side) return say('fix', { field: 'size', msg: p.label + ' needs L or R at the end.' });
+  if (!b.brand) return say('fix', { field: 'brand', msg: 'Which brand is it?' });
+  if (b.cap && (+b.cap < 2 || +b.cap > 300)) return say('fix', { field: 'cap', msg: b.cap + ' Ah is not a real capacity.' });
+  const B = F['Brand'], brands = odooR_(B.rel, 'search_read', all_({ domain: [], fields: ['name'], limit: 5000 })).map(x => x.name), kb = brands.filter(x => sq_(x) === sq_(b.brand))[0], known = Object.keys(BBRANDS).filter(x => sq_(x) === sq_(b.brand))[0];
+  b.brand = kb || known || b.brand;
+  // all batteries in live Odoo, archived too. There are a few hundred
+  const f = ['Brand Code', 'Brand Tier', 'Country of Origin', 'Sub Category', 'Warranty Period', 'Service Product'].concat(BCOLS).filter(l => F[l] && F[l].n), got = (x, l) => F[l] && F[l].n ? val_(x[F[l].n]) : '';
+  const all = odooR_('product.template', 'search_read', all_({ domain: [['categ_id.name', '=', 'Batteries']], fields: ['name', 'active', B.n].concat(f.map(l => F[l].n)), limit: 10000 }));
+  const good = all.filter(x => got(x, 'Brand') && got(x, 'Size Code')), old = all.filter(x => good.indexOf(x) < 0 && x.active && b.size && sq_(x.name).indexOf(sq_(b.size)) >= 0 && sq_(x.name).indexOf(sq_(b.brand)) >= 0).slice(0, 3).map(x => ({ name: x.name, id: x.id }));
+  const mine = good.filter(x => sq_(got(x, 'Brand')) === sq_(b.brand)), size = good.filter(x => b.size && sq_(got(x, 'Size Code')) === sq_(b.size));
+  const ks = uniq_(mine.map(x => got(x, 'Series'))).filter(x => key_(x) === key_(b.series))[0]; if (ks) b.series = ks;
+  if (sq_(b.series) === sq_(b.size)) b.series = '';
+  const cap = x => String(Math.round(Number(got(x, 'Capacity (Ah)')) || 0) || ''), tech = x => got(x, 'Technology') || 'Flooded', twin = () => size.filter(x => mine.indexOf(x) >= 0 && key_(got(x, 'Series')) === key_(b.series) && sq_(tech(x)) === sq_(b.tech || 'Flooded'));
+  let name = batName_(b); const byName = () => all.filter(x => key_(x.name) === key_(name))[0]; // also a battery without a size code, like Optima
+  let tw = twin(), same = byName() || tw.filter(x => !cap(x) || !b.cap || cap(x) === b.cap)[0];
+  if (same) return say('exists', { name: same.name, id: same.id, archived: !same.active });
+  const two = tw.length > 0; // the same battery with another capacity: then the capacity is also in the series, so the reference stays unique
+  if (two) { b.series = (b.series + ' ' + b.cap + 'Ah').trim(); name = batName_(b); same = byName() || twin()[0]; if (same) return say('exists', { name: same.name, id: same.id, archived: !same.active }); }
+  const close = size.filter(x => mine.indexOf(x) >= 0);
+  if (o.dry) return say('new', { name: name, b: b, close: close.slice(0, 4).map(x => x.name) });
+  if (close.length && !d.diff) return say('similar', { name: name, list: close.slice(0, 8).map(x => ({ name: x.name, id: x.id })) });
+  const from = (l, S) => most_(S.map(x => got(x, l))), one = (l, S) => { const u = uniq_(S.map(x => got(x, l))); return u.length === 1 ? u[0] : ''; }, tb = (BBRANDS[known] || '').split(' ');
+  const c = { 'Name': name, 'Brand': b.brand, 'Brand Code': cut_(d.code, 6).toUpperCase() || from('Brand Code', mine) || tb[0] || '', 'Brand Tier': cut_(d.tier, 20) || from('Brand Tier', mine) || tb[1] || '', 'Country of Origin': cut_(d.country, 40) || one('Country of Origin', mine), 'Warranty Period': one('Warranty Period', mine),
+    'Sub Category': cut_(d.sub, 40) || from('Sub Category', size).split(' / ').pop() || batSub_(b.size), 'Size Code': b.size, 'Standard': b.std, 'Capacity (Ah)': b.cap, 'CCA': b.cca, 'Technology': b.tech || 'Flooded', 'Series': b.series };
+  const wait = why => say('check', { name: name, msg: why, cols: c, old: old });
+  if (boss) {
+    const miss = ['Brand Code', 'Brand Tier'].filter(l => !c[l]); if (miss.length) return say('fix', { field: 'more', msg: 'Fill in: ' + miss.join(', ') + '.' });
+    if (!kb && !d.newBrand) return say('fix', { field: 'brand', msg: 'The brand ' + b.brand + ' is not in Odoo yet.', newBrand: 1 });
+    return Object.assign(batCreate_(F, c, all, !kb), { old: old });
+  }
+  if (!kb) return wait('The brand ' + b.brand + ' is new in Odoo.');
+  if (!c['Brand Code'] || !c['Brand Tier']) return wait('The brand has no code or tier yet.');
+  if (!b.cap) return wait('The capacity (Ah) is missing.');
+  if (!b.tech) return wait('It is not clear if it is Flooded, EFB or AGM.');
+  if (two) return wait('Odoo has the same battery with another capacity: ' + tw[0].name + '.');
+  if (!o.web) return wait('No website shows exactly this battery.');
+  if (!quota_('add_' + sq_(me.name), ADDS_A_DAY)) return wait('More than ' + ADDS_A_DAY + ' were added today.');
+  return Object.assign(batCreate_(F, c, all, false), { old: old });
+}
+/* the same import as create_, without the year variants */
+function batCreate_(F, c, all, newBrand) {
+  const S = F['Sub Category'], P = F['Service Product'], v = Object.assign({}, c, { 'Product Type': 'Goods', 'Track Inventory': 'TRUE', 'Tracking': 'By Quantity', 'Product Category': 'Batteries', 'Category Type': 'Batteries', 'Unit of Measure': 'Units', 'Lot Required': 'FALSE' }), names = [], data = [];
+  const put = (n, x) => { names.push(n); data.push(String(x)); };
+  let sub = all.map(x => x[S.n]).filter(x => Array.isArray(x) && String(x[1]).split(' / ').pop() === v['Sub Category']).map(x => x[0])[0];
+  if (!sub && S.rel) { // no battery uses it yet. Tyres have a sub category with the same name (Truck & Bus), that one is wrong here
+    const L = odoo_(S.rel, 'search_read', { domain: [['name', '=', v['Sub Category']]], fields: ['name'], limit: 20 }).filter(x => !odoo_('product.template', 'search_read', all_({ domain: [['categ_id.name', '=', 'Tyres'], [S.n, '=', x.id]], fields: ['name'], limit: 1 })).length);
+    if (L.length !== 1) throw new Error('Odoo: the battery sub category ' + v['Sub Category'] + (L.length ? ' is there more than once.' : ' was not found.')); sub = L[0].id;
+  }
+  const fit = all.map(x => x[P.n]).filter(Array.isArray).map(x => x[0])[0] || (odoo_('product.product', 'search_read', { domain: [['name', '=', 'Battery Fitting']], fields: ['name'], limit: 1 })[0] || {}).id;
+  if (!fit) throw new Error('Odoo: the service Battery Fitting was not found.');
+  if (newBrand) odoo_(F['Brand'].rel, 'create', { vals_list: [{ name: c['Brand'] }] });
+  COLS.slice(0, 19).concat(BCOLS).forEach(l => { if (!F[l] || !F[l].n) return; if (l === 'Sub Category' && S.rel) put(S.n + '/.id', sub); else if (l === 'Service Product') put(P.n + '/.id', fit); else if (v[l]) put(F[l].n, v[l]); });
+  const r = odoo_('product.template', 'load', { fields: names, data: [data] }); if (!r.ids || !r.ids.length) throw new Error('Odoo: ' + ((r.messages || []).map(m => m.message).join(' ') || 'the battery was not accepted.'));
+  const made = odoo_('product.template', 'search_read', all_({ domain: [['id', '=', r.ids[0]]], fields: ['name'], limit: 1 })); if (!made.length) throw new Error('Odoo did not confirm the new battery. Check it in Odoo.');
+  tab_('Odoo batteries').appendRow(["'" + made[0].name, cell_(c['Brand']), "'" + c['Size Code']]);
+  return { s: 'added', name: made[0].name, id: r.ids[0], brand: c['Brand'] };
+}
+function batAsk_(text, img, me) {
+  batFields_(); const L = batLine_(text, batBrands_()); if (!L.p && !img) return { ok: false, error: 'no size B' };
+  if (L.p && L.p.side) return { ok: true, v: { s: 'size', side: true, name: L.p.label, near: batSides_(L.p.label) } };
+  return queue_('B', text || 'Photo of a battery, ' + now_().slice(11, 19), { typed: text }, img ? keepPhoto_(img, me) : '', batPrompt_(text, ''), me);
+}
+const batSides_ = s => ['L', 'R'].map(x => /S$/.test(s) ? s.slice(0, -1) + x + 'S' : s + x);
+function batPrompt_(text, note) {
+  const R = rows_('Odoo batteries', 3).filter(r => !batBad_(r)), brands = batBrands_(), L = batLine_(text, brands), same = R.filter(r => L.p && sq_(r[2]) === sq_(L.p.label) || L.brand && r[1] === L.brand).map(r => r[0]).slice(0, 80);
+  return 'You find the exact name of a car or truck battery for the product list of a tyre and battery shop in Dubai. A worker typed it quickly: words can be missing, short, in the wrong order or misspelled. ' + DATA + '\n\nWORKER TYPED: ' + JSON.stringify(text) + (note ? '\nTHE WORKER THEN SAID: ' + JSON.stringify(note) : '') + (L.p ? '\nSIZE AS I READ IT: ' + L.p.label : '') + (L.brand ? '\nBRAND AS I READ IT: ' + L.brand : '')
+    + '\nBRANDS IN OUR LIST: ' + brands.join(', ') + (same.length ? '\nALREADY IN OUR LIST: ' + same.join('; ') : '')
+    + '\n\nSearch the web (manufacturer, battery shops, UAE shops) for this brand and size. Find the details as printed on real product pages: size code, capacity in Ah, CCA, product line, and if it is Flooded, EFB, AGM or Gel.\nRules:\n- Report only batteries that you saw on a page in the search results. Never fill in a capacity, CCA or technology from memory or from another size. Use "" when no page says it.\n- L and R at the end of a size are different batteries. Never change one into the other.\n- If it exists in more than one version, or the worker gave too little, give each real option, most likely first, at most 4.\n- If the brand does not make this size, give the nearest real sizes of the same brand.\n- size: the code on the battery. Japanese codes in full (55D23L, NS60LS, N150, NX120-7L). European batteries as DIN and the capacity (DIN74). American codes as they are (48H-7, 65-72S, BCI65).\n- standard: JIS, DIN or BCI.\n- technology: Flooded for a normal battery, also when it is maintenance free.\n- series: only the product line (Silver Dynamic, S5), or the number of the maker for Eveready and ACDelco (57412, 27-80). "" when the brand has one normal line. No size, capacity, voltage or technology in it.\n- use: Car & SUV, Truck & Bus, Motorcycle or Special Batteries.\n- pages: the addresses of the search results that show exactly this battery.\nEnd with only this JSON and nothing after it: {"batteries":[{"size":"","standard":"","capacity":"","cca":"","brand":"","series":"","technology":"","use":"","pages":[""]}]}';
+}
+/* what Claude found > added at once when it is exactly what the person typed, or a question with the real batteries */
+function batFinish_(n, r, d, found, src, photo) {
+  const ph = photo && typeof photo === 'object' ? photo : null, seen = ph ? [ph.size, ph.capacity && dg_(ph.capacity) + 'Ah', ph.brand, ph.series, ph.technology].map(x => cut_(x, 60)).filter(Boolean).join(' ') : ''; if (seen) d.seen = seen;
+  const L = batLine_(d.typed || seen, batBrands_()), keep = [], cards = [], done = {}, host = x => (x.url.match(/^https?:\/\/(?:www\.)?([^\/]+)/) || [])[1] || '';
+  (Array.isArray(found) ? found : []).slice(0, 4).forEach(t => {
+    const p = batSize_(cut_(t.size, 20)), k = { size: p ? p.label : '', std: p ? p.std : '', cap: dg_(cut_(t.capacity, 12).split('.')[0]), cca: dg_(cut_(t.cca, 12)), brand: cut_(t.brand, 40), series: cut_(t.series, 60).replace(/[^\w .+\-\/&']/g, '').trim(), tech: batTech_(t.technology) };
+    if (!p || !k.brand) return; if (BSUBS.indexOf(t.use) >= 0) k.sub = t.use;
+    const v = battery_(k, { name: '' }, false, { dry: true }); if ((v.s !== 'new' && v.s !== 'exists') || done[key_(v.name)]) return; done[key_(v.name)] = 1;
+    const mine = uniq_((Array.isArray(t.pages) ? t.pages : []).map(String)).map(u => src.filter(x => x.url === u)[0]).filter(Boolean), hosts = uniq_(mine.map(host)), cap = k.cap || p.cap;
+    const says = x => { let u = x.url; try { u = decodeURIComponent(u); } catch (e) {} return [x.title, u].some(z => { z = sq_(z); return z.indexOf(sq_(k.brand)) >= 0 && (z.indexOf(sq_(k.size)) >= 0 || (k.std === 'DIN' && cap && new RegExp('(^|\\D)' + cap + 'ah').test(z))) && (!k.series || z.indexOf(sq_(k.series.split(' ').pop())) >= 0); }); };
+    const pp = ph && batLine_(cut_(ph.size, 20), []).p, shot = !!pp && pp.label === k.size && sq_(ph.brand) === sq_(k.brand) && sq_(ph.series) === sq_(k.series), web = mine.some(says) || hosts.length > 1 || shot;
+    keep.push({ d: k, web: web, hosts: hosts.slice(0, 3) });
+    cards.push({ s: v.s, i: keep.length - 1, name: v.name, close: v.close || [], other: !!L.p && sq_(k.size) !== sq_(L.p.label) && sq_(k.series).indexOf(sq_(L.p.label)) < 0, hosts: hosts.slice(0, 3), web: web });
+  });
+  const exact = cards.filter(c => { const k = keep[c.i].d; return L.p && !c.other && L.brand && sq_(k.brand) === sq_(L.brand) && L.words.every(w => sq_(k.series).indexOf(sq_(w)) >= 0) && (L.words.length > 0 || !k.series) && dg_(L.words.join('')) === dg_(k.series) && (L.tech || 'Flooded') === (k.tech || 'Flooded') && (!L.cap || !k.cap || L.cap === k.cap) && (c.s === 'exists' || c.web); });
+  if (exact.length === 1 && cards.length === 1 && (exact[0].s === 'exists' || !exact[0].close.length || L.tech || L.words.length)) put_one_(n, r, d, keep[exact[0].i], true);
+  else { d.keep = keep; d.cards = cards; setReq_(n, r[4], d, 'pick', ''); }
+}
+
+/* ==== copies the names in Odoo to three tabs, so the phone can search while the person types ==== */
 function syncLists() {
   for (let i = 0; i < 20 && locked_(finish_).s !== 'none'; i++); // answers that no open page picked up
   const F = fields_(), b = F['Brand'].n, T = [];
   for (let o = 0; ; o += 2000) { const r = odoo_('product.template', 'search_read', { domain: [['categ_id.name', '=', 'Tyres']], fields: ['name', b], limit: 2000, offset: o, order: 'id' }); r.forEach(x => T.push([x.name, val_(x[b])])); if (r.length < 2000) break; }
   let V = []; try { V = odoo_('fleet.vehicle.model', 'search_read', { domain: [], fields: ['name', 'brand_id'], limit: 10000, order: 'id' }).filter(x => x.brand_id).map(x => [x.brand_id[1], x.name]); } catch (e) {}
+  let A = null; try { const G = batFields_(), z = G['Size Code'].n; A = odoo_('product.template', 'search_read', { domain: [['categ_id.name', '=', 'Batteries']], fields: ['name', b, z], limit: 10000, order: 'id' }).map(x => [x.name, val_(x[b]), val_(x[z])]); } catch (e) { console.error(e); } // batteries never stop the tyres
   const lock = LockService.getScriptLock(); lock.waitLock(30000);
-  try { put_('Odoo tyres', T); put_('Odoo vehicles', V); tab_('Setup').getRange(5, 1, 1, 2).setValues([['Lists updated', now_()]]); } finally { lock.releaseLock(); }
-  return T.length + ' tyres and ' + V.length + ' car models';
+  try { put_('Odoo tyres', T); put_('Odoo vehicles', V); if (A) put_('Odoo batteries', A); tab_('Setup').getRange(5, 1, 1, 2).setValues([['Lists updated', now_()]]); } finally { lock.releaseLock(); }
+  return T.length + ' tyres, ' + (A ? A.length + ' batteries' : 'batteries not read') + ' and ' + V.length + ' car models';
 }
 function put_(n, rows) {
   const s = tab_(n), a = [TABS[n]].concat(rows), w = TABS[n].length; s.clearContents();
@@ -357,7 +502,7 @@ function queue_(kind, name, d, photo, prompt, me) {
   return Object.assign({ ok: true, v: v }, state_(me));
 }
 function ask_(q, me) {
-  const text = cut_(q.text, 140), img = String(q.img || ''); fields_(); if (img && !okImg_(img)) return { ok: false, error: 'bad photo' };
+  const text = cut_(q.text, 140), img = String(q.img || ''); fields_(); if (img && !okImg_(img)) return { ok: false, error: 'bad photo' }; if (q.kind === 'B') return batAsk_(text, img, me);
   const K = tyreList_(), L = line_(text, K.brands); if (!L.p && !img) return { ok: false, error: 'no size' };
   if (L.p && odd_(L.p)) return { ok: true, v: { s: 'size', name: L.p.label, near: sizesNear_(L.p) } };
   return queue_('T', text || 'Photo of a tyre, ' + now_().slice(11, 19), { typed: text }, img ? keepPhoto_(img, me) : '', tyrePrompt_(text, '', K, L), me);
@@ -371,13 +516,13 @@ function pick_(q, me) {
   if (r[2] !== me.name && !isBoss_(me)) return { ok: false, error: 'not allowed' }; if (r[7] !== 'pick') return Object.assign({ ok: false, error: 'done' }, state_(me));
   let v;
   if (q.skip === true) { // the person does not know
-    const c = (d.keep || [])[0]; Object.assign(d, c ? c.d : guess_(d.typed), { why: me.name + ' could not choose.' }); delete d.cards; delete d.keep; setReq_(n, r[4], d, '', ''); v = { s: 'check', name: r[4], msg: d.why };
+    const c = (d.keep || [])[0]; Object.assign(d, c ? c.d : r[3] === 'B' ? batGuess_(d.typed) : guess_(d.typed), { why: me.name + ' could not choose.' }); delete d.cards; delete d.keep; setReq_(n, r[4], d, '', ''); v = { s: 'check', name: r[4], msg: d.why };
   } else if (q.other === true) { // look again
-    const text = cut_(q.text, 140) || d.typed || '', img = String(q.img || ''), K = tyreList_(), L = line_(text, K.brands); if (img && !okImg_(img)) return { ok: false, error: 'bad photo' };
+    const text = cut_(q.text, 140) || d.typed || '', img = String(q.img || ''), B = r[3] === 'B', K = B ? null : tyreList_(), L = B ? null : line_(text, K.brands); if (img && !okImg_(img)) return { ok: false, error: 'bad photo' };
     const old = (d.cards || []).map(c => c.name).join('; '); if (!img && key_(text) === key_(d.typed)) return { ok: false, error: 'say more' };
     if (img) tab_('Requests').getRange(n, 7).setValue(keepPhoto_(img, me));
     delete d.cards; delete d.keep; d.typed = text; setReq_(n, text || r[4], d, 'wait', '');
-    tab_('Checks').appendRow([r[0], now_(), tyrePrompt_(text, old ? 'It is not: ' + old : '', K, L), img ? tab_('Requests').getRange(n, 7).getValue() : '', '', 'wait']); v = { s: 'wait', name: text || r[4] };
+    tab_('Checks').appendRow([r[0], now_(), (B ? batPrompt_(text, old ? 'It is not: ' + old : '') : tyrePrompt_(text, old ? 'It is not: ' + old : '', K, L)), img ? tab_('Requests').getRange(n, 7).getValue() : '', '', 'wait']); v = { s: 'wait', name: text || r[4] };
   } else {
     const k = (d.keep || [])[Number(q.n)]; if (!k) return { ok: false, error: 'gone' };
     v = put_one_(n, r, d, k, true);
@@ -388,11 +533,12 @@ const guess_ = t => { const L = line_(t, tyreList_().brands); return { size: L.p
 /* adds the chosen tyre or car, or passes it to a manager with everything filled in */
 function put_one_(n, r, d, k, diff) {
   const by = { name: r[2] }, V = r[3] === 'V'; delete d.cards; delete d.keep;
-  const v = V ? car_(Object.assign({}, k.d, { real: true, sure: true, sureP: true, diff: true }), by) : tyre_(Object.assign({}, k.d, { sure: true, sureP: true }, diff ? { diff: true } : {}), by, false, { web: k.web });
+  const v = V ? car_(Object.assign({}, k.d, { real: true, sure: true, sureP: true, diff: true }), by) : (r[3] === 'B' ? battery_ : tyre_)(Object.assign({}, k.d, { sure: true, sureP: true }, diff ? { diff: true } : {}), by, false, { web: k.web });
   Object.assign(d, k.d, { hosts: k.hosts || [], old: v.old || [], oid: v.id || '' });
   if (v.s === 'added') { setReq_(n, v.name, Object.assign(d, { auto: true }), 'added', ''); log_(r[2], 'Added to Odoo', v.name + ' | ' + v.id); return v; }
   if (v.s === 'exists') { setReq_(n, v.name, d, 'exists', v.archived ? 'It is archived in Odoo' : ''); return v; }
-  if (v.cols) Object.assign(d, { sub: v.cols['Sub Category'], code: v.cols['Brand Code'], tier: v.cols['Brand Tier'], tube: v.cols['Tube Type'], country: v.cols['Country of Origin'] });
+  if (v.cols && r[3] === 'B') Object.assign(d, batCols_(v.cols));
+  else if (v.cols) Object.assign(d, { sub: v.cols['Sub Category'], code: v.cols['Brand Code'], tier: v.cols['Brand Tier'], tube: v.cols['Tube Type'], country: v.cols['Country of Origin'] });
   d.why = v.s === 'similar' ? 'It looks like: ' + v.list.map(x => x.name).join(', ') : v.msg || 'Please check it.'; setReq_(n, v.name || r[4], d, '', ''); return { s: 'check', name: v.name || r[4], msg: d.why };
 }
 function finish_() {
@@ -401,7 +547,7 @@ function finish_() {
   const n = reqRow_(c[0]), r = n ? tab_('Requests').getRange(n, 1, 1, 10).getValues()[0].map(String) : []; if (r[7] !== 'wait') return { ok: true, s: 'gone' };
   const d = JSON.parse(r[5] || '{}');
   try {
-    const a = JSON.parse(c[4]), t = String(a.text || ''), j = JSON.parse(t.slice(Math.max(0, t.lastIndexOf(r[3] === 'V' ? '{"real"' : '{"tyres"')), t.lastIndexOf('}') + 1)), src = (Array.isArray(a.sources) ? a.sources : []).map(x => ({ url: String(x.url || ''), title: String(x.title || '') }));
+    const a = JSON.parse(c[4]), t = String(a.text || ''), j = JSON.parse(t.slice(Math.max(0, t.lastIndexOf(r[3] === 'V' ? '{"real"' : r[3] === 'B' ? '{"batteries"' : '{"tyres"')), t.lastIndexOf('}') + 1)), src = (Array.isArray(a.sources) ? a.sources : []).map(x => ({ url: String(x.url || ''), title: String(x.title || '') }));
     if (r[3] === 'V') {
       const k = { make: cut_(j.make, 40), model: cut_(j.model, 40) };
       if (j.real !== 'yes' || !k.make || !k.model) { d.why = j.real === 'no' ? 'Claude says this is not a real model.' : 'Claude is not sure about this model.'; setReq_(n, r[4], d, '', ''); }
@@ -409,13 +555,14 @@ function finish_() {
       else { d.keep = [{ d: k }]; d.cards = [{ i: 0, name: k.make + ' ' + k.model }]; setReq_(n, r[4], d, 'pick', ''); }
       return { ok: true, s: 'done' };
     }
+    if (r[3] === 'B') { batFinish_(n, r, d, j.batteries, src, a.photo); return { ok: true, s: 'done' }; }
     const p = a.photo && typeof a.photo === 'object' ? a.photo : null, seen = p ? [p.size, p.ply, p.load, p.brand, p.pattern].map(x => cut_(x, 60)).filter(Boolean).join(' ') : '';
     const L = line_(d.typed || seen, tyreList_().brands), f = cards_(j.tyres, src, p, L); if (seen) d.seen = seen;
     // exactly what the person typed: size, brand, every word of the model, and the load when it was typed
     const exact = f.cards.filter(c => L.p && !c.other && L.brand && sq_(c.brand) === sq_(L.brand) && L.words.length && L.words.every(w => sq_(c.model + c.oe).indexOf(sq_(w)) >= 0) && dg_(L.words.join('')) === dg_(c.model + c.oe) && (!L.load || sq_(c.load).indexOf(sq_(L.load)) >= 0) && (c.s === 'exists' || c.web));
     if (exact.length === 1 && (f.cards.length === 1 || L.load) && (exact[0].s === 'exists' || !exact[0].close.length || (L.load && !exact[0].close.some(x => sq_(x).indexOf(sq_(L.load)) >= 0)))) put_one_(n, r, d, f.keep[exact[0].i], true);
     else { d.keep = f.keep; d.cards = f.cards; setReq_(n, r[4], d, 'pick', ''); }
-  } catch (e) { console.error(e); if (r[3] === 'T' && !d.size) Object.assign(d, guess_(d.typed)); d.why = 'Could not finish: ' + e.message; setReq_(n, r[4], d, '', ''); }
+  } catch (e) { console.error(e); if (r[3] !== 'V' && !d.size) Object.assign(d, r[3] === 'B' ? batGuess_(d.typed) : guess_(d.typed)); d.why = 'Could not finish: ' + e.message; setReq_(n, r[4], d, '', ''); }
   return { ok: true, s: 'done' };
 }
 /* what Claude found > tyres to choose from. Only pages that really were in the search results count as proof. */
@@ -496,7 +643,7 @@ function handle_(q) {
   if (String(q.action).indexOf('user') === 0) return userAction_(q, me, s, t);
   if (me.apps.indexOf('Odoo') < 0) return { ok: false, error: 'not allowed' };
   if (String(q.action).indexOf('audit') === 0) return audAction_(q, me);
-  if (q.action === 'lists') return { ok: true, T: rows_('Odoo tyres', 2).filter(r => !bad_(r[0], r[1])), V: rows_('Odoo vehicles', 2) };
+  if (q.action === 'lists') return { ok: true, T: rows_('Odoo tyres', 2).filter(r => !bad_(r[0], r[1])), V: rows_('Odoo vehicles', 2), B: rows_('Odoo batteries', 3).filter(r => !batBad_(r)), BB: batBrands_() };
   if (q.action === 'ask') return locked_(() => ask_(q, me));
   if (q.action === 'pick') return locked_(() => pick_(q, me));
   if (q.action === 'seen') { P.setProperty('seen_' + me.name, now_()); return Object.assign({ ok: true }, state_(me)); }
@@ -513,7 +660,7 @@ function handle_(q) {
   if (!isBoss_(me)) return { ok: false, error: 'not allowed' };
   return bossAction_(q, me);
 }
-const PART = ['size', 'load', 'brand', 'pattern', 'oe', 'make', 'model'], BOSSPART = ['code', 'tier', 'sub', 'tube', 'country'], FLAG = ['xl', 'rf', 'sure', 'sureP', 'diff'];
+const PART = ['size', 'load', 'brand', 'pattern', 'oe', 'make', 'model'], BOSSPART = ['code', 'tier', 'sub', 'tube', 'country', 'series', 'cap', 'cca', 'tech', 'std'], FLAG = ['xl', 'rf', 'sure', 'sureP', 'diff'];
 function clean_(d, more) { const o = {}; PART.concat(more || []).forEach(k => { if (d[k]) o[k] = cut_(d[k]); }); FLAG.forEach(k => { if (d[k] === true) o[k] = true; }); if (SUBS.indexOf(d.sub) >= 0) o.sub = d.sub; return o; }
 function add_(item, me) { // a car: everything that needs no internet is answered at once
   const o = clean_(item), v = car_(o, me); if (v.s === 'ask') return queue_('V', v.name, o, '', carPrompt_(v), me);
@@ -538,7 +685,7 @@ function bossAction_(q, me) {
       }
       if (r[7] && !(q.action === 'decline' && OPEN[r[7]])) return Object.assign({ ok: false, error: 'done' }, state_(me));
       if (q.action === 'decline') { end('no', cut_(q.reply, 200)); log_(me.name, 'Not added', r[4]); return Object.assign({ ok: true }, state_(me)); }
-      const o = Object.assign(clean_(q.item || {}, BOSSPART), { newBrand: (q.item || {}).newBrand === true }), v = r[3] === 'V' ? car_(o, me, true) : tyre_(o, me, true);
+      const o = Object.assign(clean_(q.item || {}, BOSSPART), { newBrand: (q.item || {}).newBrand === true }), v = r[3] === 'V' ? car_(o, me, true) : r[3] === 'B' ? battery_(o, me, true) : tyre_(o, me, true);
       if (v.s === 'added' || v.s === 'exists') {
         tab_('Requests').getRange(n, 5, 1, 2).setValues([["'" + v.name, JSON.stringify(Object.assign(d, o, { oid: v.id, auto: false }))]]);
         end(v.s, v.s === 'added' ? 'Approved by ' + me.name : 'It was already in Odoo'); log_(me.name, v.s === 'added' ? 'Approved' : 'Already in Odoo', v.name + ' | ' + v.id);
@@ -556,7 +703,7 @@ function bossAction_(q, me) {
 }
 /* What the page shows: a manager sees everyone, the team sees its own */
 function state_(u) {
-  const o = { me: pub_(u), guides: guides_(u), sec: !!CUR.on, shared: !!(CUR.dev && CUR.dev.k === 'shop'), devWait: u.level === 'Super admin' ? devWait_().length : 0, att: true, boss: isBoss_(u), items: [], notes: [] }; if (u.apps.indexOf('Odoo') < 0) return o;
+  const o = { me: pub_(u), guides: guides_(u), sec: !!CUR.on, shared: !!(CUR.dev && CUR.dev.k === 'shop'), devWait: u.level === 'Super admin' ? devWait_().length : 0, att: true, bat: true, boss: isBoss_(u), items: [], notes: [] }; if (u.apps.indexOf('Odoo') < 0) return o;
   const url = PropertiesService.getScriptProperties().getProperty('URL') || '', S = tab_('Setup').getRange(1, 1, 5, 2).getValues();
   const W = tab_('Checks'), wl = W.getLastRow(), C = wl < 2 ? [] : W.getRange(2, 6, wl - 1, 1).getValues().map(r => r[0]);
   o.wait = C.filter(x => x === 'wait').length; o.answered = C.filter(x => x === 'answered').length; o.checker = u.name === CHECKER;
