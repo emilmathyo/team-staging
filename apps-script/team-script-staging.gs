@@ -384,7 +384,8 @@ function makeFind_(makes, t, count) { // Mercedes-Benz is Mercedes, Tesla is Tes
   return top(makes.filter(x => makeKeys_(x.name).indexOf(q) >= 0)) || top(makes.filter(x => makeRoot_(sq_(x.name)) === makeRoot_(q)));
 }
 const makeKnown_ = mk => Date.now() - (Date.parse(PropertiesService.getScriptProperties().getProperty('make_' + sq_(mk)) || '') || 0) < MAKE_DAYS * 864e5;
-const modelKeys_ = (mk, md) => { const m = sq_(mk), q = sq_(md); return uniq_([q, m + q, q.indexOf(m) === 0 ? q.slice(m.length) : '']); }; // Polestar 2 and 2, MHERO 1 and 1
+const roman_ = (s, one) => String(s).replace(one ? /\b(I{1,3}|IV)\b/gi : /\b(II|III|IV)\b/gi, x => ({ I: 1, II: 2, III: 3, IV: 4 })[x.toUpperCase()]); // MHERO II is MHERO 2
+const modelKeys_ = (mk, md) => { const m = sq_(mk), q = sq_(roman_(md)); return uniq_([q, m + q, q.indexOf(m) === 0 ? q.slice(m.length) : '']); }; // Polestar 2 and 2, MHERO 1 and 1
 const sameModel_ = (mk, a, b) => { const A = modelKeys_(mk, a), B = modelKeys_(mk, b); return A.some(x => B.indexOf(x) >= 0); };
 const vName_ = (v, n) => cut_(v, n).replace(/[^\w .+\-\/&'()À-ž]/g, '').replace(/\s+/g, ' ').trim(), full_ = (mk, md) => sq_(md).indexOf(sq_(mk)) === 0 ? md : mk + ' ' + md;
 function vehPrompt_(typed, note) {
@@ -413,7 +414,7 @@ function vehFinish_(n, r, d, j, src) {
   const others = (Array.isArray(j.others) ? j.others : []).slice(0, 120).map(o => ({ model: vName_(o && o.model, 40), ours: cut_(o && o.ours, 60), ok: uniq_(sites_(o && o.pages, src).map(x => site_(x.url))).length > 1 })).filter(o => o.model);
   const k = { make: make, model: model, others: others.filter(o => o.ok || o.ours), weak: others.filter(o => !o.ok && !o.ours).length };
   // another number is another vehicle: T1 is not T2. A year that was typed does not count
-  const num = v => dg_(v), want = num(make + model); if (model && want !== num(typed) && want !== num(typed.replace(/\b(19|20)\d\d\b/g, ''))) { d.hold = k; return ask('Please choose.', [{ i: 0, name: full_(make, model) }]); }
+  const num = v => dg_(v), want = num(make + model); if (model && want !== num(typed) && want !== num(typed.replace(/\b(19|20)\d\d\b/g, '')) && num(roman_(make + ' ' + model, 1)) !== num(roman_(typed, 1))) { d.hold = k; return ask('Please choose.', [{ i: 0, name: full_(make, model) }]); }
   return vehPut_(n, r, d, k);
 }
 /* reads live Odoo, then adds what is really missing in one step. The same answer twice adds nothing twice */
